@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 <?php
     include "service/database.php";
 
