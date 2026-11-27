@@ -3,7 +3,7 @@
 $hostname = "localhost";
 $username = "root";
 $password = "";
-$database_name = "festival musik dan bazar kuliner";
+$database_name = "festival_musik_dan_bazar";
 
 $DB =mysqli_connect($hostname, $username, $password, $database_name);
 
