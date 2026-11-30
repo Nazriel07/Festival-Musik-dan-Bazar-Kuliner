@@ -1,0 +1,25 @@
+<?php
+$BASE = $BASE ?? '';
+?>
+<nav class="ev-nav">
+    <a class="ev-logo" href="<?= e($BASE) ?>index.php">Eventify</a>
+
+    <div class="ev-nav-links">
+        <a href="<?= e($BASE) ?>index.php">Home</a>
+        <a href="<?= e($BASE) ?>index.php#events">Explore Events</a>
+        <a href="<?= e($BASE) ?>index.php#about">About Us</a>
+        <a href="<?= e($BASE) ?>index.php#events">Pricing</a>
+    </div>
+
+    <div class="ev-actions">
+        <?php if (is_login()): ?>
+            <a class="ev-btn ev-btn-ghost" href="<?= e($BASE) ?>dashboard.php">
+                <?= e(role() === 'admin' ? 'Admin Panel' : 'Tenant Panel') ?>
+            </a>
+            <a class="ev-btn ev-btn-primary" href="<?= e($BASE) ?>logout.php">Logout</a>
+        <?php else: ?>
+            <a class="ev-btn ev-btn-ghost" href="<?= e($BASE) ?>login.php">Login</a>
+            <a class="ev-btn ev-btn-primary" href="<?= e($BASE) ?>register.php">Signup</a>
+        <?php endif; ?>
+    </div>
+</nav>
