@@ -1,6 +1,58 @@
+<!--
+============================================================
+KODE LAMA (ARSIP - JANGAN DIHAPUS)
+Disimpan sebagai komentar supaya bisa dilihat perubahannya.
+============================================================
 <header>
     <h3>Belajar PHP & Database</h3>
     <a href="index.php">Beranda</a>
     <a href="login.php">Login</a>
     <a href="register.php">Register</a>
 </header>
+============================================================
+-->
+
+<?php
+$BASE = $BASE ?? '';
+$flash = get_flash();
+$info = role_info();
+?>
+<style>
+:root {
+    --ungu: <?= e($info['warna']) ?>;
+    --ungu-gelap: <?= e($info['gelap']) ?>;
+}
+</style>
+
+<header class="site-header role-<?= e($info['key']) ?>">
+    <div class="wrap header-inner">
+        <div>
+            <a class="brand" href="<?= e($BASE) ?>index.php">🎪 Festival &amp; Bazar Kuliner</a>
+        </div>
+        <nav class="nav">
+            <a href="<?= e($BASE) ?>index.php#acara">Acara</a>
+            <a href="<?= e($BASE) ?>index.php#tiket">Tiket</a>
+            <a href="<?= e($BASE) ?>index.php#kuliner">Kuliner</a>
+            <a href="<?= e($BASE) ?>cek_pesanan.php">Cek Pesanan</a>
+            <?php if (is_login()): ?>
+                <?php if (role() === 'admin'): ?>
+                    <a href="<?= e($BASE) ?>admin/master.php?e=tiket">Kelola Data</a>
+                <?php elseif (role() === 'tenant'): ?>
+                    <a href="<?= e($BASE) ?>tenant/kategori.php">Kategori</a>
+                    <a href="<?= e($BASE) ?>tenant/produk.php">Produk Saya</a>
+                <?php endif; ?>
+                <a href="<?= e($BASE) ?>dashboard.php"><?= e($info['panel']) ?></a>
+                <a href="<?= e($BASE) ?>logout.php">Logout</a>
+            <?php else: ?>
+                <a href="<?= e($BASE) ?>login.php">Login</a>
+                <a href="<?= e($BASE) ?>register.php">Daftar Tenant</a>
+            <?php endif; ?>
+        </nav>
+    </div>
+</header>
+
+<?php if ($flash): ?>
+    <div class="wrap">
+        <div class="flash flash-<?= e($flash['type']) ?>"><?= e($flash['msg']) ?></div>
+    </div>
+<?php endif; ?>
