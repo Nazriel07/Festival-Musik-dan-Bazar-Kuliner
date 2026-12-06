@@ -88,20 +88,20 @@ if (isset($_POST['register'])) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Daftar Akun Tenant — BNEAT '26</title>
-    <link rel="stylesheet" href="layout/style.css?v=31">
+    <title>Daftar Akun Tenant — BNEAT</title>
+    <link rel="stylesheet" href="layout/style.css?v=41">
     <link rel="icon" type="image/png" href="layout/icon.png?v=2">
 </head>
 <body>
     <?php include(__DIR__ . "/layout/header.html") ?>
 
-    <main class="wrap form-page">
+    <main class="wrap form-page auth-page">
         <div class="auth-wrap">
             <div class="auth-shell">
                 <section class="auth-visual">
                     <div class="auth-brand">
                         <span class="brand-mark"><img src="layout/icon.png?v=2" alt=""></span>
-                        <img class="auth-logo" src="layout/logo.png" alt="BNEAT '26">
+                        <img class="auth-logo" src="layout/logo.png?v=2" alt="BNEAT">
                     </div>
                     <h1>Satu Ekosistem untuk Penonton, Tenant &amp; Musisi.</h1>
                     <p>Daftar sekarang untuk mengelola booth kuliner secara digital, menerima pesanan pre-order, dan mengatur stok menu tanpa antre.</p>
@@ -118,7 +118,7 @@ if (isset($_POST['register'])) {
                     </div>
 
                     <div class="auth-visual-foot">
-                        <span>Enkripsi SSL &amp; verifikasi OTP</span>
+                        <span>Data tersimpan aman di database</span>
                         <a href="dashboard.php" style="color:var(--teal)">Lihat Dashboard Utama &rarr;</a>
                     </div>
                 </section>
@@ -127,7 +127,6 @@ if (isset($_POST['register'])) {
                     <nav class="auth-tabs">
                         <a href="login.php">Masuk Akun</a>
                         <a href="register.php" class="active">Daftar Baru</a>
-                        <a href="#" title="OTP WhatsApp segera hadir">OTP WhatsApp</a>
                     </nav>
 
                     <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:12px">
@@ -155,27 +154,33 @@ if (isset($_POST['register'])) {
                                        placeholder="raka@email.com" value="<?= e($_POST['email'] ?? '') ?>">
                             </div>
                             <div>
-                                <label for="kontak">Nomor WhatsApp (OTP)</label>
+                                <label for="kontak">Nomor WhatsApp</label>
                                 <input id="kontak" name="kontak" type="tel"
                                        placeholder="081234567890" value="<?= e($_POST['kontak'] ?? '') ?>">
                             </div>
                         </div>
 
                         <label for="password">Kata Sandi <span class="req">*</span></label>
-                        <input id="password" name="password" type="password" required minlength="8"
-                               autocomplete="new-password" placeholder="Min. 8 karakter">
+                        <div class="password-field">
+                            <input id="password" name="password" type="password" required minlength="8"
+                                   autocomplete="new-password" placeholder="Min. 8 karakter">
+                            <button class="password-toggle" type="button" data-target="password" aria-label="Tampilkan kata sandi" title="Tampilkan kata sandi">👁</button>
+                        </div>
                         <span class="hint">Minimal 8 karakter. Gunakan kombinasi huruf dan angka.</span>
 
                         <label for="konfirmasi">Konfirmasi Kata Sandi <span class="req">*</span></label>
-                        <input id="konfirmasi" type="password" required minlength="8"
-                               autocomplete="new-password" placeholder="Ulangi kata sandi">
+                        <div class="password-field">
+                            <input id="konfirmasi" type="password" required minlength="8"
+                                   autocomplete="new-password" placeholder="Ulangi kata sandi">
+                            <button class="password-toggle" type="button" data-target="konfirmasi" aria-label="Tampilkan kata sandi" title="Tampilkan kata sandi">👁</button>
+                        </div>
 
                         <label style="display:flex;align-items:flex-start;gap:9px;font-weight:500;margin-top:16px;color:var(--muted)">
                             <input type="checkbox" required style="margin-top:3px">
                             <span>Saya menyetujui <a href="#">Syarat &amp; Ketentuan Festival</a> serta kebijakan privasi cashless wallet.</span>
                         </label>
 
-                        <button class="btn btn-lg" type="submit" name="register">Daftar &amp; Kirim Kode Verifikasi &rarr;</button>
+                        <button class="btn btn-lg" type="submit" name="register">Daftar Sekarang &rarr;</button>
                     </form>
 
                     <div class="auth-divider">atau daftar cepat dengan</div>
@@ -193,6 +198,18 @@ if (isset($_POST['register'])) {
     <?php include(__DIR__ . "/layout/footer.html") ?>
 
     <script>
+        document.querySelectorAll('.password-toggle').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var input = document.getElementById(btn.dataset.target);
+                if (!input) return;
+                var tampilkan = input.type === 'password';
+                input.type = tampilkan ? 'text' : 'password';
+                btn.textContent = tampilkan ? '🙈' : '👁';
+                btn.setAttribute('aria-label', tampilkan ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
+                btn.setAttribute('title', tampilkan ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
+            });
+        });
+
         document.getElementById('registerForm').addEventListener('submit', function (ev) {
             var pass = document.getElementById('password').value;
             var confirm = document.getElementById('konfirmasi').value;

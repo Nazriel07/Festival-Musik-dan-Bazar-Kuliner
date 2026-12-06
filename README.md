@@ -8,7 +8,7 @@ Website Tubes Basis Data — implementasi dari ERD kelompok.
 - ERD (PDF): `C:\Users\jil\Documents\Jil\TUBES\BASDAT\ERD_Sistem Informasi Manajemen Festival Musik Dan Bazar Kuliner_Kelompok18.pdf`
 - UI/UX (Figma PDF, file `Untitled.zip`): `UI/UX Bneat.pdf`, `Menu Login Bneat.pdf`,
   `Menu Regis Bneat.pdf`, `Menu Beli Tiket Bneat.pdf`, `Menu Kuliner Bneat.pdf`.
-  Tema gelap BNEAT '26 diterapkan di seluruh halaman lewat `layout/style.css`.
+  Tema gelap BNEAT diterapkan di seluruh halaman lewat `layout/style.css`.
 - Schema database: `sql/beat_and_eat.sql` → database `beat_and_eat` (MySQL Laragon)
 
 ## Setup
@@ -23,12 +23,14 @@ Website Tubes Basis Data — implementasi dari ERD kelompok.
    ```bash
    mysql -u root beat_and_eat < sql/seed.sql
    ```
-4. Jika database sudah ter-import sebelum fitur pre-order kuliner ditambahkan,
-   jalankan migrasi (aman dijalankan berulang, tabel sudah termasuk di schema baru):
+4. Jika database sudah ter-import sebelum fitur pre-order kuliner / foto artis ditambahkan,
+   jalankan migrasi (aman dijalankan berulang, kolom & tabel sudah termasuk di schema baru):
    ```bash
    mysql -u root beat_and_eat < sql/kuliner.sql
+   mysql -u root beat_and_eat < sql/artis_foto.sql
    ```
-5. Akses: `http://localhost/Tubes2/`
+5. Folder `assets/artis/` harus bisa ditulis server web (chmod 775/777) karena dipakai upload foto artis.
+6. Akses: `http://localhost/Tubes2/`
 
 Kredensial koneksi: `root` / `` (kosong) di `service/database.php`.
 
@@ -95,4 +97,12 @@ Tenant baru bisa mendaftar lewat `register.php` (role = `tenant`), pengunjung ad
 - Halaman `kuliner.php` memakai keranjang di `$_SESSION['keranjang']`. Checkout memakai transaksi:
   insert `pemesanan_kuliner` → insert tiap item ke `detail_pemesanan_kuliner`, lalu keranjang dikosongkan.
   Voucher kuliner otomatis Rp 15.000 untuk total minimal Rp 50.000.
+- **Perubahan ERD:** entitas `ARTIS` bertambah atribut `foto` (VARCHAR(255), nullable) berisi path relatif
+  file gambar, mis. `assets/artis/artis-261206-xxxx.jpg`. Kardinalitas/relasi ERD tidak berubah
+  (ARTIS tetap 1:N dengan JADWAL_ACARA) — hanya atribut baru pada entitas ARTIS.
+  Upload dikelola lewat `admin/master.php?e=artis`, jadi tidak perlu menambah gambar manual lewat kode.
+- **Entitas baru `SPOTLIGHT`** (tabel `spotlight`) untuk kartu headliner di beranda: judul, subjudul,
+  hari, jam, panggung, booth, rating, status antrean, estimasi, foto, popularitas, aktif.
+  Diatur lewat `admin/spotlight.php`. Beranda menampilkan spotlight aktif dengan popularitas tertinggi.
+  Tidak mengubah relasi entitas lain.
 - Kode lama (sebelum ERD Versi B) sengaja disimpan sebagai komentar di beberapa file untuk perbandingan.

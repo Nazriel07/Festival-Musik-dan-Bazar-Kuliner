@@ -34,7 +34,7 @@ $info = role_info();
 $artis   = db_all("SELECT * FROM artis ORDER BY id_artis DESC LIMIT 6");
 $panggung = db_all("SELECT * FROM panggung ORDER BY id_panggung");
 $jadwal  = db_all("
-    SELECT j.*, a.nama_artis, p.nama_panggung
+    SELECT j.*, a.nama_artis, a.foto, p.nama_panggung
     FROM jadwal_acara j
     JOIN artis a ON a.id_artis = j.id_artis
     JOIN panggung p ON p.id_panggung = j.id_panggung
@@ -51,6 +51,9 @@ $terlaris = db_one("
     LIMIT 1
 ");
 $idTerlaris = ($terlaris && (int)$terlaris['terjual'] > 0) ? (int)$terlaris['id_tiket'] : 0;
+
+// Spotlight diambil dari admin/spotlight.php (yang aktif + popularitas tertinggi).
+$spotlight = db_one("SELECT * FROM spotlight WHERE aktif = 1 ORDER BY popularitas DESC, id_spotlight DESC LIMIT 1");
 $kuliner = db_all("
     SELECT pr.*, t.nama_tenant, k.nama_kategori
     FROM produk pr
@@ -67,21 +70,17 @@ $planPerks = [
     ['Viewing deck depan panggung', 'Voucher kuliner spesial', 'VIP AC lounge & charging'],
 ];
 $artGrads = ['art-1', 'art-2', 'art-3', 'art-4', 'art-5', 'art-6'];
-// Cover kartu lineup. Tinggal taruh file di folder layout/ dengan nama ini.
-$coverMap = [
-    'tulus'             => 'layout/cover-tulus.jpg',
-    'rex orange county' => 'layout/cover-rex-orange-county.jpg',
-    'yoasobi'           => 'layout/cover-yoasobi.jpg',
-];
+// Foto lineup diambil dari kolom artis.foto (di-upload lewat admin/master.php).
 $rupiah = fn($v) => 'Rp ' . number_format((float)$v, 0, ',', '.');
+$jam = fn($v) => substr((string)$v, 0, 5); // "15:00:00" -> "15:00"
 ?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BNEAT '26 — Satu Panggung, Seribu Rasa &amp; Irama</title>
-    <link rel="stylesheet" href="layout/style.css?v=31">
+    <title>BNEAT</title>
+    <link rel="stylesheet" href="layout/style.css?v=41">
     <link rel="icon" type="image/png" href="layout/icon.png?v=2">
 </head>
 <body>
@@ -90,48 +89,53 @@ $rupiah = fn($v) => 'Rp ' . number_format((float)$v, 0, ',', '.');
     <main class="wrap">
         <!-- ===== HERO ===== -->
         <section class="hero">
-            <div>
-                <span class="eyebrow"><span class="dot"></span> Bandung &bull; 18&ndash;20 Desember 2026 &bull; Lapangan Gasibu &amp; Gedung Sate</span>
-                <h1>Satu Panggung,<br><span class="hero-accent">Seribu Rasa &amp; Irama.</span></h1>
-                <p class="hero-desc">Nikmati penampilan puluhan musisi papan atas sambil menjelajahi puluhan tenant kuliner legendaris dengan sistem pre-order tanpa antre.</p>
+            <div class="hero-inner wrap <?= $spotlight ? 'dua-kolom' : '' ?>">
+                <div>
+                    <span class="eyebrow"><span class="dot"></span> Bandung &bull; 18&ndash;20 Desember 2026 &bull; Lapangan Gasibu &amp; Gedung Sate</span>
+                    <h1>Satu Panggung,<br><span class="hero-accent">Seribu Rasa &amp; Irama.</span></h1>
+                    <p class="hero-desc">Nikmati penampilan puluhan musisi papan atas sambil menjelajahi puluhan tenant kuliner legendaris dengan sistem pre-order tanpa antre.</p>
 
-                <div class="countdown" id="countdown" data-target="2026-12-18T12:00:00+07:00">
-                    <div class="count-box"><b id="cd-day">12</b><span>Hari</span></div>
-                    <div class="count-box"><b id="cd-hour">00</b><span>Jam</span></div>
-                    <div class="count-box"><b id="cd-min">00</b><span>Menit</span></div>
-                    <span class="count-sep">menuju pintu pertama dibuka</span>
-                </div>
+                    <div class="countdown" id="countdown" data-target="2026-12-18T12:00:00+07:00">
+                        <div class="count-box"><b id="cd-day">12</b><span>Hari</span></div>
+                        <div class="count-box"><b id="cd-hour">00</b><span>Jam</span></div>
+                        <div class="count-box"><b id="cd-min">00</b><span>Menit</span></div>
+                        <span class="count-sep">menuju pintu pertama dibuka</span>
+                    </div>
 
-                <div class="btn-row">
-                    <a class="btn" href="#tiket">🎟 Beli Tiket Sekarang</a>
-                    <a class="btn btn-outline" href="kuliner.php">🍜 Jelajahi Kuliner</a>
-                </div>
-            </div>
-
-            <div class="spotlight">
-                <div class="spotlight-top">
-                    <span class="pill">Headliner Spotlight</span>
-                    <span class="small muted">Day 1 &bull; 21:00 WIB</span>
-                </div>
-                <div class="spotlight-main">
-                    <span class="pill spotlight-stage">♫ Sunset Main Stage</span>
-                    <div>
-                        <h3>Hindia &amp; Feast.</h3>
-                        <p>Special Full-Set Collaboration + Culinary Pairing</p>
+                    <div class="btn-row">
+                        <a class="btn" href="#tiket">🎟 Beli Tiket Sekarang</a>
+                        <a class="btn btn-outline" href="kuliner.php">🍜 Jelajahi Kuliner</a>
                     </div>
                 </div>
-                <div class="spotlight-bottom">
-                    <div class="mini-info">
-                        <small>Rekomendasi Booth</small>
-                        <b>Sate Mangganggi A-12</b>
-                        <span class="rating">★ 4.9</span>
+
+                <?php if ($spotlight): ?>
+                    <?php $fotoSpotlight = (!empty($spotlight['foto']) && is_file(__DIR__ . '/' . $spotlight['foto'])) ? $spotlight['foto'] : null; ?>
+                    <div class="spotlight-card">
+                        <div class="spotlight-top">
+                            <span class="pill">Headliner Spotlight</span>
+                            <span class="small muted"><?= e(trim(($spotlight['hari'] ?? '') . ' • ' . ($spotlight['jam'] ?? ''), ' •')) ?></span>
+                        </div>
+                        <div class="spotlight-main" <?= $fotoSpotlight ? 'style="background-image:linear-gradient(90deg,rgba(20,8,24,.75),rgba(20,8,24,.15)),url(\'' . e($fotoSpotlight) . '\');background-size:cover;background-position:center"' : '' ?>>
+                            <span class="pill spotlight-stage">♫ <?= e($spotlight['panggung'] ?? '') ?></span>
+                            <div>
+                                <h3><?= e($spotlight['judul']) ?></h3>
+                                <p><?= e($spotlight['subjudul'] ?? '') ?></p>
+                            </div>
+                        </div>
+                        <div class="spotlight-bottom">
+                            <div class="mini-info">
+                                <small>Rekomendasi Booth</small>
+                                <b><?= e($spotlight['booth'] ?? '-') ?></b>
+                                <span class="rating">★ <?= e($spotlight['rating'] ?? '-') ?></span>
+                            </div>
+                            <div class="mini-info">
+                                <small>Status Antrean</small>
+                                <b class="status-open"><?= e($spotlight['status_antrian'] ?? '-') ?></b>
+                                <span class="small muted"><?= e($spotlight['estimasi'] ?? '-') ?></span>
+                            </div>
+                        </div>
                     </div>
-                    <div class="mini-info">
-                        <small>Status Antrean</small>
-                        <b class="status-open">Pre-Order Buka ⚡</b>
-                        <span class="small muted">Estimasi 8 menit</span>
-                    </div>
-                </div>
+                <?php endif; ?>
             </div>
         </section>
 
@@ -140,7 +144,7 @@ $rupiah = fn($v) => 'Rp ' . number_format((float)$v, 0, ',', '.');
             <div class="section-head">
                 <div>
                     <h2>Lineup Utama &amp; Pratinjau Lagu</h2>
-                    <p class="section-sub">Jadwal panggung dan artis yang tampil di BNEAT '26.</p>
+                    <p class="section-sub">Jadwal panggung dan artis yang tampil di BNEAT.</p>
                 </div>
                 <a class="link-arrow" href="#jadwal">Lihat jadwal lengkap &rarr;</a>
             </div>
@@ -152,13 +156,9 @@ $rupiah = fn($v) => 'Rp ' . number_format((float)$v, 0, ',', '.');
                     <?php foreach (array_slice($jadwal, 0, 4) as $i => $j): ?>
                         <article class="lineup-card">
                             <?php
-                            $cover = null;
-                            foreach ($coverMap as $namaArtis => $fileCover) {
-                                if (stripos($j['nama_artis'], $namaArtis) !== false && is_file(__DIR__ . '/' . $fileCover)) {
-                                    $cover = $fileCover;
-                                    break;
-                                }
-                            }
+                            $cover = (!empty($j['foto']) && is_file(__DIR__ . '/' . $j['foto']))
+                                ? $j['foto']
+                                : null;
                             ?>
                             <div class="art <?= $cover ? 'art-cover' : e($artGrads[$i % count($artGrads)]) ?>">
                                 <?php if ($cover): ?>
@@ -170,7 +170,7 @@ $rupiah = fn($v) => 'Rp ' . number_format((float)$v, 0, ',', '.');
                             <div class="lineup-meta">
                                 <div>
                                     <b><?= e($j['nama_artis']) ?></b>
-                                    <small><?= e($j['jam_mulai']) ?> &ndash; <?= e($j['jam_selesai']) ?> WIB</small>
+                                    <small><?= e($jam($j['jam_mulai'])) ?> &ndash; <?= e($jam($j['jam_selesai'])) ?> WIB</small>
                                 </div>
                                 <span class="icon-btn" aria-hidden="true">🔔</span>
                             </div>
@@ -203,7 +203,7 @@ $rupiah = fn($v) => 'Rp ' . number_format((float)$v, 0, ',', '.');
                                     <td><b><?= e($j['nama_artis']) ?></b></td>
                                     <td><?= e($j['nama_panggung']) ?></td>
                                     <td><?= e($j['tanggal']) ?></td>
-                                    <td><?= e($j['jam_mulai']) ?> &ndash; <?= e($j['jam_selesai']) ?></td>
+                                    <td><?= e($jam($j['jam_mulai'])) ?> &ndash; <?= e($jam($j['jam_selesai'])) ?></td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>

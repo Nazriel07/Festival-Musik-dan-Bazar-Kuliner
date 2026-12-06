@@ -1,0 +1,92 @@
+DATA DUMMY
+========================================
+1. AKUN
+-------
+  email                    password    nama tenant        kontak
+  kopi@bazar.com           tenant123   Kopi Senja         0812-3456-7890
+  dapur@bazar.com          tenant123   Dapur Nusantara    0813-9876-5432
+  nonaktif@festival.com    password123 Tenant Nonaktif    0814-0000-0000
+
+2. ARTIS  (admin > Kelola Data > Artis)
+---------------------------------------
+  nama_artis          genre   asal         foto
+  Tulus               Pop     Bukittinggi  (upload gambar lewat form)
+  Rex Orange County   Pop     Bandung      (upload gambar lewat form)
+  YOASOBI             Rock    Jakarta      (upload gambar lewat form)
+  Isyana Sarasvati    Pop     Bandung      (upload gambar lewat form)
+
+Catatan: foto di-upload di field "Foto Artis" (JPG/PNG/WebP/GIF, maks 2 MB).
+File masuk ke assets/artis/ dan langsung tampil di kartu lineup beranda.
+
+
+3. PANGGUNG  (admin > Kelola Data > Panggung)
+---------------------------------------------
+  nama_panggung     lokasi
+  Panggung Utama    Festival Ground
+  Panggung Bazar    Area Kuliner
+  Panggung Akustik  Taman Selatan
+
+
+4. JADWAL ACARA  (admin > Kelola Data > Jadwal Acara)
+----------------------------------------------------
+  artis               panggung          tanggal     jam_mulai  jam_selesai
+  Tulus               Panggung Utama    2026-12-19  16:00      18:00
+  Rex Orange County   Panggung Utama    2026-12-19  19:00      21:00
+  YOASOBI             Panggung Akustik  2026-12-20  15:00      17:00
+  Isyana Sarasvati    Panggung Bazar    2026-12-20  18:00      20:00
+
+
+5. TIKET  (admin > Kelola Data > Tiket)
+--------------------------------------
+  nama_tiket    harga     kuota
+  Tiket Harian  50000     200
+  Tiket 2 Hari  90000     100
+  Tiket VIP     150000    50
+
+
+6. KATEGORI KULINER  (login sebagai tenant > Kategori Saya)
+----------------------------------------------------------
+  tenant             kategori
+  Kopi Senja         Minuman
+  Kopi Senja         Makanan Ringan
+  Dapur Nusantara    Makanan Berat
+  Dapur Nusantara    Dessert
+
+
+7. PRODUK  (login sebagai tenant > Produk Saya)
+-----------------------------------------------
+  tenant            kategori        nama_produk           harga
+  Kopi Senja        Minuman         Kopi Susu Gula Aren   18000
+  Kopi Senja        Minuman         Teh Tarik             12000
+  Kopi Senja        Makanan Ringan  Pisang Goreng         10000
+  Dapur Nusantara   Makanan Berat   Nasi Rendang          35000
+  Dapur Nusantara   Makanan Berat   Ayam Bakar            32000
+  Dapur Nusantara   Dessert         Kue Lapis             15000
+
+
+8. TRANSAKSI CONTOH (opsional, untuk mencoba cek_pesanan.php)
+------------------------------------------------------------
+Beli tiket lewat beranda > Beli Tiket (guest, tanpa akun):
+  nama           email              kode pesanan  status bayar
+  Budi Santoso   budi@example.com   (catat kode)  lunas (diubah admin)
+  Siti Aminah    siti@example.com   (catat kode)  belum
+
+Kode pesanan = angka id_pemesanan yang muncul setelah checkout.
+Cek di cek_pesanan.php dengan kode + email yang dipakai saat beli.
+
+
+CATATAN
+-------
+- Jangan jalankan sql/seed.sql kalau mau data sesuai dummy ini.
+- Folder assets/artis/ dan assets/spotlight/ harus tetap writable oleh server web.
+- ERD: entitas ARTIS bertambah atribut foto (VARCHAR(255), nullable);
+  ada entitas baru SPOTLIGHT untuk kartu headliner. Relasi entitas lain tidak berubah.
+  File ERD asli belum di-update.
+
+9. SPOTLIGHT (admin > Spotlight) — opsional
+-------------------------------------------
+Isi lewat form admin/spotlight.php: judul, subjudul, hari, jam, panggung,
+booth, rating, status antrean, estimasi, foto, popularitas, dan centang "Tampilkan di beranda".
+Yang muncul di beranda = spotlight aktif dengan popularitas tertinggi.
+Tombol "Isi dari tiket terlaris" mengisi judul/subjudul otomatis dari tiket
+paling banyak dibeli (butuh data pemesanan dulu).

@@ -1,4 +1,4 @@
--- Migrasi untuk fitur pre-order kuliner (keranjang BNEAT '26)
+-- Migrasi untuk fitur pre-order kuliner (keranjang BNEAT )
 -- Jalankan sekali pada database yang sudah ter-import:
 --   mysql -u root beat_and_eat < sql/kuliner.sql
 USE beat_and_eat;

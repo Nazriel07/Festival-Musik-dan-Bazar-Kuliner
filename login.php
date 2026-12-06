@@ -91,20 +91,20 @@ if (isset($_POST['login'])) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Masuk Akun — BNEAT '26</title>
-    <link rel="stylesheet" href="layout/style.css?v=31">
+    <title>Masuk Akun — BNEAT</title>
+    <link rel="stylesheet" href="layout/style.css?v=41">
     <link rel="icon" type="image/png" href="layout/icon.png?v=2">
 </head>
 <body>
     <?php include(__DIR__ . "/layout/header.html") ?>
 
-    <main class="wrap form-page">
+    <main class="wrap form-page auth-page">
         <div class="auth-wrap">
             <div class="auth-shell">
                 <section class="auth-visual">
                     <div class="auth-brand">
                         <span class="brand-mark"><img src="layout/icon.png?v=2" alt=""></span>
-                        <img class="auth-logo" src="layout/logo.png" alt="BNEAT '26">
+                        <img class="auth-logo" src="layout/logo.png?v=2" alt="BNEAT">
                     </div>
                     <h1>Satu Akun untuk Tiket Konser, Jadwal Musik &amp; Kuliner Tanpa Antre.</h1>
                     <p>Masuk ke dashboard pribadimu untuk mengakses QR E-Ticket, top up saldo gelang SoundBite Pay, serta mengatur pengingat jadwal musisi favoritmu.</p>
@@ -130,7 +130,6 @@ if (isset($_POST['login'])) {
                     <nav class="auth-tabs">
                         <a href="login.php" class="active">Masuk Akun</a>
                         <a href="register.php">Daftar Baru</a>
-                        <a href="#" title="OTP WhatsApp segera hadir">OTP WhatsApp</a>
                     </nav>
 
                     <h2>Selamat Datang Kembali</h2>
@@ -147,7 +146,10 @@ if (isset($_POST['login'])) {
                                value="<?= e($_POST['email'] ?? '') ?>">
 
                         <label for="password">Kata Sandi</label>
-                        <input id="password" name="password" type="password" required autocomplete="current-password" placeholder="••••••••">
+                        <div class="password-field">
+                            <input id="password" name="password" type="password" required autocomplete="current-password" placeholder="••••••••">
+                            <button class="password-toggle" type="button" data-target="password" aria-label="Tampilkan kata sandi" title="Tampilkan kata sandi">👁</button>
+                        </div>
 
                         <div class="auth-remember">
                             <label><input type="checkbox" name="ingat" value="1"> Ingat saya di perangkat ini</label>
@@ -170,5 +172,19 @@ if (isset($_POST['login'])) {
     </main>
 
     <?php include(__DIR__ . "/layout/footer.html") ?>
+
+    <script>
+    document.querySelectorAll('.password-toggle').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var input = document.getElementById(btn.dataset.target);
+            if (!input) return;
+            var tampilkan = input.type === 'password';
+            input.type = tampilkan ? 'text' : 'password';
+            btn.textContent = tampilkan ? '🙈' : '👁';
+            btn.setAttribute('aria-label', tampilkan ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
+            btn.setAttribute('title', tampilkan ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
+        });
+    });
+    </script>
 </body>
 </html>

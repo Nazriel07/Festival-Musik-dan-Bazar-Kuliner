@@ -13,6 +13,7 @@ $config = [
             'nama_artis' => ['label' => 'Nama Artis', 'tipe' => 'text'],
             'genre'      => ['label' => 'Genre', 'tipe' => 'text'],
             'asal'       => ['label' => 'Asal', 'tipe' => 'text'],
+            'foto'       => ['label' => 'Foto Artis', 'tipe' => 'file'],
         ],
     ],
     'panggung' => [
@@ -56,8 +57,21 @@ if (!isset($config[$entity])) {
 }
 $c = $config[$entity];
 
+function hapus_file_foto(?string $path): void
+{
+    if (!$path) return;
+    $file = __DIR__ . '/../' . $path;
+    if (is_file($file)) unlink($file);
+}
+
 function tampil_nilai(array $meta, $nilai): string
 {
+    if (($meta['tipe'] ?? 'text') === 'file') {
+        if (!$nilai) return '<span class="muted">-</span>';
+        $base = $GLOBALS['BASE'] ?? '../';
+        return '<img class="admin-thumb" src="' . e($base . $nilai) . '" alt=""> '
+             . '<span class="small">' . e(basename($nilai)) . '</span>';
+    }
     if (($meta['tipe'] ?? 'text') !== 'select') {
         return e($nilai);
     }
@@ -70,6 +84,10 @@ function tampil_nilai(array $meta, $nilai): string
 }
 
 if (isset($_GET['hapus'])) {
+    if (isset($c['kolom']['foto'])) {
+        $row = db_one("SELECT foto FROM {$c['tabel']} WHERE {$c['pk']} = ?", [$_GET['hapus']]);
+        if ($row) hapus_file_foto($row['foto']);
+    }
     db_exec("DELETE FROM {$c['tabel']} WHERE {$c['pk']} = ?", [$_GET['hapus']]);
     reset_auto_increment_if_empty($c['tabel']);
     set_flash("Data {$c['judul']} berhasil dihapus.", 'success');
@@ -84,7 +102,47 @@ if (isset($_GET['edit'])) {
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $data = [];
     foreach ($c['kolom'] as $kolom => $meta) {
+        if (($meta['tipe'] ?? 'text') === 'file') continue;
         $data[$kolom] = $_POST[$kolom] ?? '';
+    }
+
+    // Upload foto artis (disimpan sebagai path relatif di kolom foto)
+    $fotoLama = $edit['foto'] ?? '';
+    $fotoBaru = $fotoLama;
+    if (isset($c['kolom']['foto'])) {
+        $kembali = 'master.php?e=' . $entity . (!empty($_POST['id']) ? '&edit=' . (int)$_POST['id'] : '');
+        if (!empty($_FILES['foto'])) {
+            $err = (int)$_FILES['foto']['error'];
+            if ($err !== UPLOAD_ERR_NO_FILE && $err !== UPLOAD_ERR_OK) {
+                set_flash('Upload gagal (kode error ' . $err . ').', 'error');
+                redirect($kembali);
+            }
+            if ($err === UPLOAD_ERR_OK) {
+                $info = @getimagesize($_FILES['foto']['tmp_name']);
+                $mime = $info['mime'] ?? '';
+                $ekstensi = [
+                    'image/jpeg' => 'jpg', 'image/png' => 'png',
+                    'image/webp' => 'webp', 'image/gif' => 'gif',
+                ];
+                if (!isset($ekstensi[$mime])) {
+                    set_flash('Format foto harus JPG, PNG, WebP, atau GIF.', 'error');
+                    redirect($kembali);
+                }
+                if ($_FILES['foto']['size'] > 2 * 1024 * 1024) {
+                    set_flash('Ukuran foto maksimal 2 MB.', 'error');
+                    redirect($kembali);
+                }
+                $namaFile = 'artis-' . date('ymd') . '-' . bin2hex(random_bytes(5)) . '.' . $ekstensi[$mime];
+                $tujuan = __DIR__ . '/../assets/artis/' . $namaFile;
+                if (!move_uploaded_file($_FILES['foto']['tmp_name'], $tujuan)) {
+                    set_flash('Gagal menyimpan foto. Periksa izin folder assets/artis.', 'error');
+                    redirect($kembali);
+                }
+                if ($fotoLama) hapus_file_foto($fotoLama);
+                $fotoBaru = 'assets/artis/' . $namaFile;
+            }
+        }
+        $data['foto'] = $fotoBaru;
     }
 
     if (!empty($_POST['id'])) {
@@ -110,7 +168,7 @@ $rows = db_all("SELECT * FROM {$c['tabel']} ORDER BY {$c['pk']} DESC");
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Data Master - <?= e($c['judul']) ?></title>
-    <link rel="stylesheet" href="<?= e($BASE) ?>layout/style.css?v=31">
+    <link rel="stylesheet" href="<?= e($BASE) ?>layout/style.css?v=41">
     <link rel="icon" type="image/png" href="<?= e($BASE) ?>layout/icon.png?v=2">
 </head>
 <body>
@@ -125,14 +183,22 @@ $rows = db_all("SELECT * FROM {$c['tabel']} ORDER BY {$c['pk']} DESC");
         </div>
 
         <h3><?= $edit ? 'Edit' : 'Tambah' ?> <?= e($c['judul']) ?></h3>
-        <form class="form-card" method="POST" action="">
+        <form class="form-card" method="POST" action=""
+              <?= isset($c['kolom']['foto']) ? 'enctype="multipart/form-data"' : '' ?>>
             <?php if ($edit): ?>
                 <input type="hidden" name="id" value="<?= e($edit[$c['pk']]) ?>">
             <?php endif; ?>
 
             <?php foreach ($c['kolom'] as $kolom => $meta): ?>
                 <label for="<?= e($kolom) ?>"><?= e($meta['label']) ?></label>
-                <?php if (($meta['tipe'] ?? 'text') === 'select'): ?>
+                <?php if (($meta['tipe'] ?? 'text') === 'file'): ?>
+                    <input id="<?= e($kolom) ?>" name="<?= e($kolom) ?>" type="file"
+                           accept="image/jpeg,image/png,image/webp,image/gif">
+                    <span class="hint">JPG/PNG/WebP/GIF, maksimal 2 MB. Kosongkan untuk memakai foto lama.</span>
+                    <?php if ($edit && !empty($edit[$kolom])): ?>
+                        <img class="field-preview" src="<?= e($BASE . $edit[$kolom]) ?>" alt="Foto saat ini">
+                    <?php endif; ?>
+                <?php elseif (($meta['tipe'] ?? 'text') === 'select'): ?>
                     <select id="<?= e($kolom) ?>" name="<?= e($kolom) ?>" required>
                         <option value="">-- pilih --</option>
                         <?php foreach (db_all($meta['opsi']) as $o): ?>

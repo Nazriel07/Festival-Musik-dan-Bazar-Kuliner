@@ -19,26 +19,30 @@ foreach (($_SESSION['keranjang'] ?? []) as $qty) {
     <div class="wrap header-inner">
         <a class="brand" href="<?= e($BASE) ?>index.php">
             <span class="brand-mark"><img src="<?= e($BASE) ?>layout/icon.png?v=2" alt=""></span>
-            <img class="brand-logo" src="<?= e($BASE) ?>layout/logo.png" alt="BNEAT '26 — Music Festival &amp; Culinary Bazaar">
+            <img class="brand-logo" src="<?= e($BASE) ?>layout/logo.png?v=2" alt="BNEAT — Music Festival &amp; Culinary Bazaar">
         </a>
 
         <nav class="nav">
             <a href="<?= e($BASE) ?>index.php" <?= $current === 'index.php' ? 'class="active"' : '' ?>>Beranda</a>
-            <a href="<?= e($BASE) ?>index.php#acara">Lineup &amp; Jadwal</a>
-            <a href="<?= e($BASE) ?>kuliner.php" <?= $current === 'kuliner.php' ? 'class="active"' : '' ?>>Bazar Kuliner</a>
-            <a href="<?= e($BASE) ?>index.php#tiket">Beli Tiket</a>
-            <a href="<?= e($BASE) ?>cek_pesanan.php" <?= $current === 'cek_pesanan.php' ? 'class="active"' : '' ?>>Cek Pesanan</a>
-            <?php if (is_login()): ?>
-                <?php if (role() === 'admin'): ?>
-                    <a href="<?= e($BASE) ?>admin/master.php?e=tiket">Kelola Data</a>
-                <?php elseif (role() === 'tenant'): ?>
-                    <a href="<?= e($BASE) ?>tenant/kategori.php">Kategori</a>
-                    <a href="<?= e($BASE) ?>tenant/produk.php">Produk Saya</a>
-                <?php endif; ?>
+            <?php if (is_login() && role() === 'tenant'): ?>
+                <a href="<?= e($BASE) ?>tenant/kategori.php" <?= $current === 'kategori.php' ? 'class="active"' : '' ?>>Kategori Saya</a>
+                <a href="<?= e($BASE) ?>tenant/produk.php" <?= $current === 'produk.php' ? 'class="active"' : '' ?>>Produk Saya</a>
+                <a href="<?= e($BASE) ?>dashboard.php" <?= $current === 'dashboard.php' ? 'class="active"' : '' ?>>Panel Tenant</a>
+            <?php elseif (is_login() && role() === 'admin'): ?>
+                <a href="<?= e($BASE) ?>admin/master.php?e=tiket" <?= $current === 'master.php' ? 'class="active"' : '' ?>>Kelola Data</a>
+                <a href="<?= e($BASE) ?>admin/spotlight.php" <?= $current === 'spotlight.php' ? 'class="active"' : '' ?>>Spotlight</a>
+                <a href="<?= e($BASE) ?>admin/pesanan.php" <?= $current === 'pesanan.php' ? 'class="active"' : '' ?>>Pesanan</a>
+                <a href="<?= e($BASE) ?>dashboard.php" <?= $current === 'dashboard.php' ? 'class="active"' : '' ?>>Panel Admin</a>
+            <?php else: ?>
+                <a href="<?= e($BASE) ?>index.php#acara">Lineup &amp; Jadwal</a>
+                <a href="<?= e($BASE) ?>kuliner.php" <?= $current === 'kuliner.php' ? 'class="active"' : '' ?>>Bazar Kuliner</a>
+                <a href="<?= e($BASE) ?>index.php#tiket">Beli Tiket</a>
+                <a href="<?= e($BASE) ?>cek_pesanan.php" <?= $current === 'cek_pesanan.php' ? 'class="active"' : '' ?>>Cek Pesanan</a>
             <?php endif; ?>
         </nav>
 
         <div class="nav-tools">
+            <?php if (!is_login()): ?>
             <form class="nav-search" method="GET" action="<?= e($BASE) ?>kuliner.php">
                 <span aria-hidden="true">⌕</span>
                 <input type="search" name="q" placeholder="Cari artis, tenant, menu..." value="<?= e($_GET['q'] ?? '') ?>">
@@ -47,6 +51,7 @@ foreach (($_SESSION['keranjang'] ?? []) as $qty) {
                 <span aria-hidden="true">🛒</span>
                 <?php if ($cartCount > 0): ?><span class="cart-count"><?= $cartCount ?></span><?php endif; ?>
             </a>
+            <?php endif; ?>
             <?php if (is_login()): ?>
                 <a class="nav-user" href="<?= e($BASE) ?>dashboard.php">
                     <span aria-hidden="true">👤</span>
