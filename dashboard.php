@@ -1,23 +1,4 @@
 <?php
-/*
-============================================================
-KODE LAMA (ARSIP - JANGAN DIHAPUS)
-Disimpan sebagai komentar supaya bisa dilihat perubahannya.
-============================================================
-<!DOCTYPE html>
-<html lang="en">
-<head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>Document</title>
-</head>
-<body>
-	<h1>halloo</h1>
-</body>
-</html>
-============================================================
-*/
-
 require_once __DIR__ . '/service/helpers.php';
 $BASE = '';
 require_login();
@@ -32,12 +13,33 @@ if (role() === 'admin') {
         ['🏟️', 'Kelola Panggung', 'Atur nama panggung dan lokasinya', 'admin/master.php?e=panggung'],
         ['🗓️', 'Kelola Jadwal', 'Susun artis, panggung, tanggal & jam', 'admin/master.php?e=jadwal'],
         ['🎟️', 'Kelola Tiket', 'Atur harga dan kuota tiket', 'admin/master.php?e=tiket'],
-        ['✨', 'Spotlight', 'Atur kartu headliner di beranda', 'admin/spotlight.php'],
         ['💳', 'Pesanan & Pembayaran', 'Lihat pesanan dan ubah status bayar', 'admin/pesanan.php'],
         ['🌐', 'Lihat Beranda', 'Cek tampilan festival untuk pengunjung', 'index.php'],
     ];
 } elseif (role() === 'tenant') {
+    $pendingKuliner = 0;
+    if (!empty($_SESSION['id_tenant'])
+        && db_one("SHOW TABLES LIKE 'pemesanan_kuliner'")
+        && db_one("SHOW TABLES LIKE 'detail_pemesanan_kuliner'")) {
+        $statusColumnAda = (bool)db_one("SHOW COLUMNS FROM detail_pemesanan_kuliner LIKE 'status'");
+        $whereStatus = $statusColumnAda
+            ? "d.status = 'disiapkan'"
+            : "pk.status = 'disiapkan'";
+        $rowPending = db_one("
+            SELECT COUNT(DISTINCT pk.id_pemesanan_kuliner) AS n
+            FROM pemesanan_kuliner pk
+            JOIN detail_pemesanan_kuliner d ON d.id_pemesanan_kuliner = pk.id_pemesanan_kuliner
+            JOIN produk pr ON pr.id_produk = d.id_produk
+            WHERE pr.id_tenant = ? AND $whereStatus
+        ", [(int)$_SESSION['id_tenant']]);
+        $pendingKuliner = (int)($rowPending['n'] ?? 0);
+    }
+    $descPesanan = $pendingKuliner > 0
+        ? $pendingKuliner . ' pesanan perlu disiapkan — cek & ubah status'
+        : 'Pantau pre-order kuliner & ubah status siap diambil';
+
     $menu = [
+        ['🧾', 'Pesanan Masuk', $descPesanan, 'tenant/pesanan.php'],
         ['🍽️', 'Kategori Saya', 'Buat, edit, hapus kategori kuliner', 'tenant/kategori.php'],
         ['🍜', 'Produk Saya', 'Tambah, edit, hapus menu kuliner', 'tenant/produk.php'],
         ['🛒', 'Bazar Kuliner', 'Lihat produkmu di halaman publik', 'kuliner.php'],
@@ -51,7 +53,7 @@ if (role() === 'admin') {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= e($info['panel']) ?> — BNEAT</title>
-    <link rel="stylesheet" href="layout/style.css?v=41">
+    <link rel="stylesheet" href="layout/style.css?v=44">
     <link rel="icon" type="image/png" href="layout/icon.png?v=2">
 </head>
 <body>

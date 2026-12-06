@@ -1,53 +1,4 @@
 <?php
-/*
-============================================================
-KODE LAMA (ARSIP - JANGAN DIHAPUS)
-Disimpan sebagai komentar supaya bisa dilihat perubahannya.
-============================================================
-include "service/database.php";
-
-$register_message = "";
-
-if(isset($_POST['register'])){
-    $username = $_POST["username"];
-    $password = $_POST["password"];
-
-    $sql = "INSERT INTO users (username, password) VALUES
-    ('$username', '$password')";
-
-    if($DB->query($sqlw)){
-        $register_message = "daftar akun berhasil, silahkan login";
-    }else{
-        $register_message = "daftar akun gagal, silahkan cocba lagi";
-    }
-
-}
-?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>Document</title>
-</head>
-<body>
-    <?php include "layout/header.html"?>
-
-    <h3>DAFTAR AKUN</h3>
-    <i><?= $register_message ?></i>
-
-    <form action="register.php" method="POST">
-	    <input type="text" placeholder="username" name="username"/>
-		<input type="password" placeholder="password" name="password"/>
-		<button type="submit" name="register">daftar sekarang</button>
-	</form>
-
-	<?php include "layout/footer.html"?>
-</body>
-</html>
-============================================================
-*/
-
 require_once __DIR__ . '/service/helpers.php';
 $BASE = '';
 
@@ -89,7 +40,7 @@ if (isset($_POST['register'])) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Daftar Akun Tenant — BNEAT</title>
-    <link rel="stylesheet" href="layout/style.css?v=41">
+    <link rel="stylesheet" href="layout/style.css?v=44">
     <link rel="icon" type="image/png" href="layout/icon.png?v=2">
 </head>
 <body>
@@ -129,7 +80,7 @@ if (isset($_POST['register'])) {
                         <a href="register.php" class="active">Daftar Baru</a>
                     </nav>
 
-                    <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:12px">
+                    <div class="auth-head-row">
                         <div>
                             <h2>Daftar Akun Baru</h2>
                             <p class="auth-sub">Lengkapi data untuk mengaktifkan akun tenant kuliner.</p>
@@ -147,7 +98,7 @@ if (isset($_POST['register'])) {
                                placeholder="Contoh: Kopi Senja"
                                value="<?= e($_POST['nama_tenant'] ?? '') ?>">
 
-                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 12px">
+                        <div class="form-grid-2">
                             <div>
                                 <label for="email">Alamat Email <span class="req">*</span></label>
                                 <input id="email" name="email" type="email" required autocomplete="email"

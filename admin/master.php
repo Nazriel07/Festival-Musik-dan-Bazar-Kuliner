@@ -3,7 +3,6 @@ require_once __DIR__ . '/../service/helpers.php';
 $BASE = '../';
 require_role('admin', $BASE);
 
-// Daftar entitas yang boleh dikelola admin (whitelist, aman untuk query)
 $config = [
     'artis' => [
         'judul' => 'Artis',
@@ -47,8 +46,7 @@ $config = [
             'kuota'      => ['label' => 'Kuota', 'tipe' => 'number'],
         ],
     ],
-    // Catatan: kategori kuliner sekarang dikelola tenant (tenant/kategori.php),
-    // bukan lagi oleh admin.
+
 ];
 
 $entity = $_GET['e'] ?? 'artis';
@@ -106,7 +104,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $data[$kolom] = $_POST[$kolom] ?? '';
     }
 
-    // Upload foto artis (disimpan sebagai path relatif di kolom foto)
     $fotoLama = $edit['foto'] ?? '';
     $fotoBaru = $fotoLama;
     if (isset($c['kolom']['foto'])) {
@@ -168,7 +165,7 @@ $rows = db_all("SELECT * FROM {$c['tabel']} ORDER BY {$c['pk']} DESC");
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Data Master - <?= e($c['judul']) ?></title>
-    <link rel="stylesheet" href="<?= e($BASE) ?>layout/style.css?v=41">
+    <link rel="stylesheet" href="<?= e($BASE) ?>layout/style.css?v=44">
     <link rel="icon" type="image/png" href="<?= e($BASE) ?>layout/icon.png?v=2">
 </head>
 <body>

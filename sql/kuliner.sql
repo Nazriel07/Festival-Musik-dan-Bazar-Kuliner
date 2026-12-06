@@ -20,8 +20,18 @@ CREATE TABLE IF NOT EXISTS detail_pemesanan_kuliner (
   nama_produk          VARCHAR(100) NOT NULL,
   harga                DECIMAL(12,2) NOT NULL,
   jumlah               INT NOT NULL,
+  status               VARCHAR(20) NOT NULL DEFAULT 'disiapkan',
   CONSTRAINT fk_detail_kuliner_pesanan FOREIGN KEY (id_pemesanan_kuliner)
     REFERENCES pemesanan_kuliner(id_pemesanan_kuliner),
   CONSTRAINT fk_detail_kuliner_produk FOREIGN KEY (id_produk)
     REFERENCES produk(id_produk)
 );
+
+-- Database lama: tambahkan status per item tenant jika kolom belum ada.
+ALTER TABLE detail_pemesanan_kuliner
+  ADD COLUMN IF NOT EXISTS status VARCHAR(20) NOT NULL DEFAULT 'disiapkan';
+
+-- Sinkronkan status pesanan lama agar detail yang sudah ada ikut status induknya.
+UPDATE detail_pemesanan_kuliner d
+JOIN pemesanan_kuliner pk ON pk.id_pemesanan_kuliner = d.id_pemesanan_kuliner
+SET d.status = pk.status;

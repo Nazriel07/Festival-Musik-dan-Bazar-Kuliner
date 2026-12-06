@@ -37,7 +37,7 @@ if (isset($_GET['id'])) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pesanan &amp; Pembayaran</title>
-    <link rel="stylesheet" href="<?= e($BASE) ?>layout/style.css?v=41">
+    <link rel="stylesheet" href="<?= e($BASE) ?>layout/style.css?v=44">
     <link rel="icon" type="image/png" href="<?= e($BASE) ?>layout/icon.png?v=2">
 </head>
 <body>

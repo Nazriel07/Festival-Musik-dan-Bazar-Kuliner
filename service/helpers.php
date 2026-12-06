@@ -1,7 +1,6 @@
 <?php
 require_once __DIR__ . '/database.php';
 
-// Cek apakah schema sudah di-import
 $setup_check = mysqli_query($DB, "SHOW TABLES LIKE 'akun'");
 if (!$setup_check || mysqli_num_rows($setup_check) === 0) {
     die("<div style='font-family:sans-serif;padding:24px;background:#fff3cd;color:#664d03;border:1px solid #ffecb5;border-radius:8px'>
@@ -18,6 +17,7 @@ function e($value): string
 
 function db_query(string $sql, array $params = [])
 {
+    require_once __DIR__ . '/database.php';
     global $DB;
     $stmt = mysqli_prepare($DB, $sql);
     if (!$stmt) {
@@ -105,16 +105,10 @@ function get_flash(): ?array
     return $flash;
 }
 
-/**
- * Setelah hapus data: kalau tabel jadi kosong, reset AUTO_INCREMENT ke 1.
- * Kalau masih ada data, counter sengaja dibiarkan (misal 3 data, hapus 1,
- * nomor berikutnya tetap 4 — ID lama tidak dipakai ulang).
- */
 function reset_auto_increment_if_empty(string $tabel): void
 {
     global $DB;
 
-    // whitelist supaya nama tabel nggak bisa disuntik
     $diizinkan = [
         'akun', 'pengunjung', 'pemesanan', 'pembayaran', 'detail_pemesanan',
         'tiket', 'artis', 'panggung', 'jadwal_acara', 'tenant', 'produk',

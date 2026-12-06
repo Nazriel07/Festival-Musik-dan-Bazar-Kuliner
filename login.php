@@ -1,59 +1,4 @@
 <?php
-/*
-============================================================
-KODE LAMA (ARSIP - JANGAN DIHAPUS)
-Disimpan sebagai komentar supaya bisa dilihat perubahannya.
-============================================================
-include "service/database.php";
-
-$login_message = "";
-
-if(isset($_POST['login'])){
-    $username = $_POST['username'];
-    $password = $_POST['password'];
-
-    $sql = "SELECT * FROM users WHERE
-    username = '$username' AND password = '$password'
-    ";
-
-    $result = $DB->query($sql);
-
-    if($result->num_rows > 0){
-        $data = $result->fetch_assoc();
-
-        header("location: dashboard.php");
-
-    }else{
-        $login_message = "Akun Tidak Ditemukan";
-    }
-}
-?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>Login</title>
-</head>
-<body>
-    <?php include "layout/header.html"?>
-
-    <h3>MASUK AKUN</h3>
-
-    <i><?= $login_message ?></i>
-
-    <form action="login.php" method="POST">
-	    <input type="text" placeholder="username" name="username"/>
-		<input type="password" placeholder="password" name="password"/>
-		<button type="submit" name="login">masuk sekarang</button>
-	</form>
-
-	<?php include "layout/footer.html"?>
-</body>
-</html>
-============================================================
-*/
-
 require_once __DIR__ . '/service/helpers.php';
 $BASE = '';
 
@@ -92,7 +37,7 @@ if (isset($_POST['login'])) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Masuk Akun — BNEAT</title>
-    <link rel="stylesheet" href="layout/style.css?v=41">
+    <link rel="stylesheet" href="layout/style.css?v=44">
     <link rel="icon" type="image/png" href="layout/icon.png?v=2">
 </head>
 <body>

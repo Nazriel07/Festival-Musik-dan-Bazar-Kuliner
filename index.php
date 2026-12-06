@@ -1,32 +1,4 @@
 <?php
-/*
-============================================================
-KODE LAMA (ARSIP - JANGAN DIHAPUS)
-Disimpan sebagai komentar supaya bisa dilihat perubahannya.
-============================================================
-<!DOCTYPE html>
-<html lang="en">
-<head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-	<title>Festival</title>
-</head>
-<body>
-    <?php include "layout/header.html"?>
-
-    <main>
-        <p>Halo Selamat datang di website kami</p>
-        <p>
-            sada
-        </p>
-    </main>
-
-    <?php include "layout/footer.html"?>
-</body>
-</html>
-============================================================
-*/
 require_once __DIR__ . '/service/helpers.php';
 $BASE = '';
 $info = role_info();
@@ -42,7 +14,6 @@ $jadwal  = db_all("
 ");
 $tiket   = db_all("SELECT * FROM tiket ORDER BY id_tiket");
 
-// Tiket paling laris = jumlah terbanyak di detail_pemesanan.
 $terlaris = db_one("
     SELECT d.id_tiket, SUM(d.jumlah) AS terjual
     FROM detail_pemesanan d
@@ -52,8 +23,6 @@ $terlaris = db_one("
 ");
 $idTerlaris = ($terlaris && (int)$terlaris['terjual'] > 0) ? (int)$terlaris['id_tiket'] : 0;
 
-// Spotlight diambil dari admin/spotlight.php (yang aktif + popularitas tertinggi).
-$spotlight = db_one("SELECT * FROM spotlight WHERE aktif = 1 ORDER BY popularitas DESC, id_spotlight DESC LIMIT 1");
 $kuliner = db_all("
     SELECT pr.*, t.nama_tenant, k.nama_kategori
     FROM produk pr
@@ -70,9 +39,9 @@ $planPerks = [
     ['Viewing deck depan panggung', 'Voucher kuliner spesial', 'VIP AC lounge & charging'],
 ];
 $artGrads = ['art-1', 'art-2', 'art-3', 'art-4', 'art-5', 'art-6'];
-// Foto lineup diambil dari kolom artis.foto (di-upload lewat admin/master.php).
+
 $rupiah = fn($v) => 'Rp ' . number_format((float)$v, 0, ',', '.');
-$jam = fn($v) => substr((string)$v, 0, 5); // "15:00:00" -> "15:00"
+$jam = fn($v) => substr((string)$v, 0, 5);
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -80,16 +49,16 @@ $jam = fn($v) => substr((string)$v, 0, 5); // "15:00:00" -> "15:00"
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>BNEAT</title>
-    <link rel="stylesheet" href="layout/style.css?v=41">
+    <link rel="stylesheet" href="layout/style.css?v=45">
     <link rel="icon" type="image/png" href="layout/icon.png?v=2">
 </head>
 <body>
     <?php include(__DIR__ . "/layout/header.html") ?>
 
     <main class="wrap">
-        <!-- ===== HERO ===== -->
+
         <section class="hero">
-            <div class="hero-inner wrap <?= $spotlight ? 'dua-kolom' : '' ?>">
+            <div class="hero-inner wrap">
                 <div>
                     <span class="eyebrow"><span class="dot"></span> Bandung &bull; 18&ndash;20 Desember 2026 &bull; Lapangan Gasibu &amp; Gedung Sate</span>
                     <h1>Satu Panggung,<br><span class="hero-accent">Seribu Rasa &amp; Irama.</span></h1>
@@ -107,39 +76,9 @@ $jam = fn($v) => substr((string)$v, 0, 5); // "15:00:00" -> "15:00"
                         <a class="btn btn-outline" href="kuliner.php">🍜 Jelajahi Kuliner</a>
                     </div>
                 </div>
-
-                <?php if ($spotlight): ?>
-                    <?php $fotoSpotlight = (!empty($spotlight['foto']) && is_file(__DIR__ . '/' . $spotlight['foto'])) ? $spotlight['foto'] : null; ?>
-                    <div class="spotlight-card">
-                        <div class="spotlight-top">
-                            <span class="pill">Headliner Spotlight</span>
-                            <span class="small muted"><?= e(trim(($spotlight['hari'] ?? '') . ' • ' . ($spotlight['jam'] ?? ''), ' •')) ?></span>
-                        </div>
-                        <div class="spotlight-main" <?= $fotoSpotlight ? 'style="background-image:linear-gradient(90deg,rgba(20,8,24,.75),rgba(20,8,24,.15)),url(\'' . e($fotoSpotlight) . '\');background-size:cover;background-position:center"' : '' ?>>
-                            <span class="pill spotlight-stage">♫ <?= e($spotlight['panggung'] ?? '') ?></span>
-                            <div>
-                                <h3><?= e($spotlight['judul']) ?></h3>
-                                <p><?= e($spotlight['subjudul'] ?? '') ?></p>
-                            </div>
-                        </div>
-                        <div class="spotlight-bottom">
-                            <div class="mini-info">
-                                <small>Rekomendasi Booth</small>
-                                <b><?= e($spotlight['booth'] ?? '-') ?></b>
-                                <span class="rating">★ <?= e($spotlight['rating'] ?? '-') ?></span>
-                            </div>
-                            <div class="mini-info">
-                                <small>Status Antrean</small>
-                                <b class="status-open"><?= e($spotlight['status_antrian'] ?? '-') ?></b>
-                                <span class="small muted"><?= e($spotlight['estimasi'] ?? '-') ?></span>
-                            </div>
-                        </div>
-                    </div>
-                <?php endif; ?>
             </div>
         </section>
 
-        <!-- ===== LINEUP ===== -->
         <section class="section" id="acara">
             <div class="section-head">
                 <div>
@@ -165,7 +104,6 @@ $jam = fn($v) => substr((string)$v, 0, 5); // "15:00:00" -> "15:00"
                                     <img class="art-img" src="<?= e($cover) ?>" alt="<?= e($j['nama_artis']) ?>">
                                 <?php endif; ?>
                                 <span class="day-tag">DAY <?= min(3, max(1, (int)substr($j['tanggal'], 8, 2) - 17)) ?> &bull; <?= e(strtoupper($j['nama_panggung'])) ?></span>
-                                <span class="play-btn" aria-hidden="true">▶</span>
                             </div>
                             <div class="lineup-meta">
                                 <div>
@@ -180,7 +118,6 @@ $jam = fn($v) => substr((string)$v, 0, 5); // "15:00:00" -> "15:00"
             <?php endif; ?>
         </section>
 
-        <!-- ===== JADWAL LENGKAP ===== -->
         <section class="section" id="jadwal">
             <div class="section-head">
                 <div>
@@ -212,7 +149,6 @@ $jam = fn($v) => substr((string)$v, 0, 5); // "15:00:00" -> "15:00"
             <?php endif; ?>
         </section>
 
-        <!-- ===== TIKET ===== -->
         <section class="section" id="tiket">
             <div class="section-head">
                 <div>
@@ -264,7 +200,6 @@ $jam = fn($v) => substr((string)$v, 0, 5); // "15:00:00" -> "15:00"
             </div>
         </section>
 
-        <!-- ===== KULINER TEASER ===== -->
         <section class="section" id="kuliner">
             <div class="section-head">
                 <div>
@@ -304,7 +239,6 @@ $jam = fn($v) => substr((string)$v, 0, 5); // "15:00:00" -> "15:00"
             <?php endif; ?>
         </section>
 
-        <!-- ===== CARA PESAN ===== -->
         <section class="section" id="cara">
             <div class="section-head"><div><h2>Cara Pesan Tiket</h2></div></div>
             <div class="card">

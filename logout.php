@@ -11,7 +11,6 @@ if (ini_get("session.use_cookies")) {
 }
 session_destroy();
 
-// Mulai session baru supaya flash message bisa dibaca di halaman tujuan.
 session_start();
 set_flash('Anda sudah logout.', 'info');
 redirect('index.php');

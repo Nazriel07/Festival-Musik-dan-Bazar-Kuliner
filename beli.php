@@ -70,7 +70,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Beli Tiket — BNEAT</title>
-    <link rel="stylesheet" href="layout/style.css?v=41">
+    <link rel="stylesheet" href="layout/style.css?v=44">
     <link rel="icon" type="image/png" href="layout/icon.png?v=2">
 </head>
 <body>
@@ -90,7 +90,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <form method="POST" action="">
             <input type="hidden" id="hargaSatuan" value="<?= e($hargaSatuan) ?>">
             <div class="checkout-grid">
-                <!-- ===== LEFT ===== -->
+
                 <div class="checkout-main">
                     <div class="pick-bar">
                         <span class="pick-icon">🎟</span>
@@ -134,7 +134,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </div>
                 </div>
 
-                <!-- ===== SUMMARY ===== -->
                 <aside class="summary-card" id="ringkasan">
                     <h3 class="section-title-sm"><span class="summary-icon">🎫</span> Ringkasan Tiket</h3>
                     <p class="small muted" style="margin:0">Data pemegang tiket sesuai identitas resmi (KTP/SIM).</p>

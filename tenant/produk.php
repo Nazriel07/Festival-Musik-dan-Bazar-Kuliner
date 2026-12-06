@@ -56,7 +56,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Produk Saya</title>
-    <link rel="stylesheet" href="<?= e($BASE) ?>layout/style.css?v=41">
+    <link rel="stylesheet" href="<?= e($BASE) ?>layout/style.css?v=44">
     <link rel="icon" type="image/png" href="<?= e($BASE) ?>layout/icon.png?v=2">
 </head>
 <body>
@@ -64,7 +64,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     <main class="wrap form-page">
         <h2>Produk Tenant: <?= e($_SESSION['nama_tenant'] ?? '') ?>
-            <a class="btn btn-sm" href="kategori.php">Kelola Kategori</a>
+            <a class="btn btn-sm" href="pesanan.php">Pesanan Masuk</a>
+            <a class="btn btn-sm btn-outline" href="kategori.php">Kelola Kategori</a>
         </h2>
         <?php if (!$kategori): ?>
             <div class="flash flash-error">Belum ada kategori. Buat dulu kategori lewat tombol <b>Kelola Kategori</b> sebelum menambah produk.</div>

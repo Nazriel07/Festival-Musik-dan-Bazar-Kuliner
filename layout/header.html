@@ -7,6 +7,23 @@ $cartCount = 0;
 foreach (($_SESSION['keranjang'] ?? []) as $qty) {
     $cartCount += (int)$qty;
 }
+$tenantOrderCount = 0;
+if (is_login() && role() === 'tenant' && !empty($_SESSION['id_tenant'])
+    && db_one("SHOW TABLES LIKE 'pemesanan_kuliner'")
+    && db_one("SHOW TABLES LIKE 'detail_pemesanan_kuliner'")) {
+    $statusColumnAdaHeader = (bool)db_one("SHOW COLUMNS FROM detail_pemesanan_kuliner LIKE 'status'");
+    $whereStatusHeader = $statusColumnAdaHeader
+        ? "d.status = 'disiapkan'"
+        : "pk.status = 'disiapkan'";
+    $rowCnt = db_one("
+        SELECT COUNT(DISTINCT pk.id_pemesanan_kuliner) AS n
+        FROM pemesanan_kuliner pk
+        JOIN detail_pemesanan_kuliner d ON d.id_pemesanan_kuliner = pk.id_pemesanan_kuliner
+        JOIN produk pr ON pr.id_produk = d.id_produk
+        WHERE pr.id_tenant = ? AND $whereStatusHeader
+    ", [(int)$_SESSION['id_tenant']]);
+    $tenantOrderCount = (int)($rowCnt['n'] ?? 0);
+}
 ?>
 <style>
 :root {
@@ -22,15 +39,21 @@ foreach (($_SESSION['keranjang'] ?? []) as $qty) {
             <img class="brand-logo" src="<?= e($BASE) ?>layout/logo.png?v=2" alt="BNEAT — Music Festival &amp; Culinary Bazaar">
         </a>
 
-        <nav class="nav">
+        <nav class="nav" id="site-nav" aria-label="Navigasi utama">
+            <?php if (!is_login()): ?>
+            <form class="nav-search nav-drawer-search" method="GET" action="<?= e($BASE) ?>kuliner.php">
+                <span aria-hidden="true">⌕</span>
+                <input type="search" name="q" placeholder="Cari artis, tenant, menu..." value="<?= e($_GET['q'] ?? '') ?>">
+            </form>
+            <?php endif; ?>
             <a href="<?= e($BASE) ?>index.php" <?= $current === 'index.php' ? 'class="active"' : '' ?>>Beranda</a>
             <?php if (is_login() && role() === 'tenant'): ?>
                 <a href="<?= e($BASE) ?>tenant/kategori.php" <?= $current === 'kategori.php' ? 'class="active"' : '' ?>>Kategori Saya</a>
                 <a href="<?= e($BASE) ?>tenant/produk.php" <?= $current === 'produk.php' ? 'class="active"' : '' ?>>Produk Saya</a>
+                <a href="<?= e($BASE) ?>tenant/pesanan.php" <?= $current === 'pesanan.php' ? 'class="active"' : '' ?>>Pesanan Masuk<?php if ($tenantOrderCount > 0): ?> <span class="badge badge-disiapkan" style="margin-left:4px;vertical-align:middle"><?= $tenantOrderCount ?></span><?php endif; ?></a>
                 <a href="<?= e($BASE) ?>dashboard.php" <?= $current === 'dashboard.php' ? 'class="active"' : '' ?>>Panel Tenant</a>
             <?php elseif (is_login() && role() === 'admin'): ?>
                 <a href="<?= e($BASE) ?>admin/master.php?e=tiket" <?= $current === 'master.php' ? 'class="active"' : '' ?>>Kelola Data</a>
-                <a href="<?= e($BASE) ?>admin/spotlight.php" <?= $current === 'spotlight.php' ? 'class="active"' : '' ?>>Spotlight</a>
                 <a href="<?= e($BASE) ?>admin/pesanan.php" <?= $current === 'pesanan.php' ? 'class="active"' : '' ?>>Pesanan</a>
                 <a href="<?= e($BASE) ?>dashboard.php" <?= $current === 'dashboard.php' ? 'class="active"' : '' ?>>Panel Admin</a>
             <?php else: ?>
@@ -39,6 +62,17 @@ foreach (($_SESSION['keranjang'] ?? []) as $qty) {
                 <a href="<?= e($BASE) ?>index.php#tiket">Beli Tiket</a>
                 <a href="<?= e($BASE) ?>cek_pesanan.php" <?= $current === 'cek_pesanan.php' ? 'class="active"' : '' ?>>Cek Pesanan</a>
             <?php endif; ?>
+            <div class="nav-drawer-auth">
+                <?php if (is_login()): ?>
+                    <a class="nav-user" href="<?= e($BASE) ?>dashboard.php">
+                        <span aria-hidden="true">👤</span>
+                        <span><?= e($info['label']) ?></span>
+                    </a>
+                    <a class="nav-auth" href="<?= e($BASE) ?>logout.php">Keluar</a>
+                <?php else: ?>
+                    <a class="nav-auth" href="<?= e($BASE) ?>login.php">Masuk / Daftar</a>
+                <?php endif; ?>
+            </div>
         </nav>
 
         <div class="nav-tools">
@@ -61,6 +95,11 @@ foreach (($_SESSION['keranjang'] ?? []) as $qty) {
             <?php else: ?>
                 <a class="nav-auth" href="<?= e($BASE) ?>login.php">Masuk / Daftar</a>
             <?php endif; ?>
+            <button class="nav-toggle" type="button" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="site-nav">
+                <span class="nav-toggle-bar"></span>
+                <span class="nav-toggle-bar"></span>
+                <span class="nav-toggle-bar"></span>
+            </button>
         </div>
     </div>
 </header>
@@ -73,7 +112,44 @@ foreach (($_SESSION['keranjang'] ?? []) as $qty) {
 
 <script>
 (function () {
-    var links = [].slice.call(document.querySelectorAll('.site-header .nav a'));
+    var header = document.querySelector('.site-header');
+    var toggle = document.querySelector('.nav-toggle');
+    var links = [].slice.call(document.querySelectorAll('.site-header .nav > a'));
+
+    function closeMenu() {
+        if (!header || !toggle) return;
+        header.classList.remove('nav-open');
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.setAttribute('aria-label', 'Buka menu navigasi');
+    }
+
+    if (header && toggle) {
+        toggle.addEventListener('click', function () {
+            var isOpen = header.classList.toggle('nav-open');
+            toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+            toggle.setAttribute('aria-label', isOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi');
+        });
+
+        document.addEventListener('click', function (e) {
+            if (header.classList.contains('nav-open') && !header.contains(e.target)) {
+                closeMenu();
+            }
+        });
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && header.classList.contains('nav-open')) {
+                closeMenu();
+                toggle.focus();
+            }
+        });
+
+        window.addEventListener('resize', function () {
+            if (window.innerWidth > 960 && header.classList.contains('nav-open')) {
+                closeMenu();
+            }
+        });
+    }
+
     if (!links.length) return;
 
     function setActive(el) {
@@ -82,10 +158,12 @@ foreach (($_SESSION['keranjang'] ?? []) as $qty) {
     }
 
     links.forEach(function (a) {
-        a.addEventListener('click', function () { setActive(this); });
+        a.addEventListener('click', function () {
+            setActive(this);
+            closeMenu();
+        });
     });
 
-    // Saat halaman dibuka dengan anchor (#acara, #tiket, dll), sesuaikan menu yang aktif.
     var hash = window.location.hash;
     if (hash) {
         links.forEach(function (a) {

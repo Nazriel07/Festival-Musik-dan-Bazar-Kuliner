@@ -5,7 +5,6 @@ $BASE = '';
 $rupiah = fn($v) => 'Rp ' . number_format((float)$v, 0, ',', '.');
 $q = trim($_GET['q'] ?? '');
 
-/* ---------- Data produk ---------- */
 $sql = "
     SELECT pr.*, t.nama_tenant, k.nama_kategori
     FROM produk pr
@@ -31,7 +30,6 @@ foreach ($semuaProduk as $p) {
     $byId[(int)$p['id_produk']] = $p;
 }
 
-/* ---------- Aksi keranjang ---------- */
 if (isset($_GET['topup'])) {
     set_flash('Top up saldo SoundBite Pay segera tersedia di halaman ini.', 'info');
     redirect('kuliner.php');
@@ -61,7 +59,6 @@ foreach (['tambah', 'kurang', 'hapus'] as $aksi) {
     redirect('kuliner.php#keranjang');
 }
 
-/* ---------- Isi keranjang ---------- */
 $cartRows = [];
 $subtotal = 0;
 foreach (($_SESSION['keranjang'] ?? []) as $pid => $jumlah) {
@@ -77,7 +74,6 @@ foreach (($_SESSION['keranjang'] ?? []) as $pid => $jumlah) {
 $voucher = $subtotal >= 50000 ? 15000 : 0;
 $totalBayar = max(0, $subtotal - $voucher);
 
-/* ---------- Checkout pre-order ---------- */
 $checkoutError = '';
 if (isset($_POST['checkout'])) {
     $nama = trim($_POST['nama_pemesan'] ?? '');
@@ -88,6 +84,8 @@ if (isset($_POST['checkout'])) {
         $checkoutError = 'Tabel pre-order belum ada. Import dulu sql/kuliner.sql ke database beat_and_eat.';
     } elseif ($nama === '') {
         $checkoutError = 'Nama pemesan wajib diisi.';
+    } elseif ($email === '') {
+        $checkoutError = 'Email / WhatsApp wajib diisi.';
     } elseif (!$cartRows) {
         $checkoutError = 'Keranjang masih kosong. Tambahkan menu terlebih dahulu.';
     } else {
@@ -115,7 +113,6 @@ if (isset($_POST['checkout'])) {
     }
 }
 
-/* ---------- Tampilan ---------- */
 $kategori = [];
 foreach ($produk as $p) {
     if (!in_array($p['nama_kategori'], $kategori, true)) $kategori[] = $p['nama_kategori'];
@@ -134,7 +131,7 @@ $thumbStyles = [
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Bazar Kuliner — BNEAT</title>
-    <link rel="stylesheet" href="layout/style.css?v=41">
+    <link rel="stylesheet" href="layout/style.css?v=44">
     <link rel="icon" type="image/png" href="layout/icon.png?v=2">
 </head>
 <body>
@@ -142,7 +139,7 @@ $thumbStyles = [
 
     <main class="wrap form-page">
         <div class="checkout-grid">
-            <!-- ===== DAFTAR MENU ===== -->
+
             <div>
                 <span class="eyebrow"><span class="dot"></span> Zona Kuliner A, B, C &amp; D</span>
                 <h2 style="margin-top:14px">Jelajahi Menu Bazar Kuliner</h2>
@@ -150,6 +147,7 @@ $thumbStyles = [
 
                 <?php if (is_login() && role() === 'tenant'): ?>
                     <div class="btn-row" style="margin-top:12px">
+                        <a class="btn btn-sm btn-outline" href="tenant/pesanan.php">Pesanan Masuk</a>
                         <a class="btn btn-sm btn-outline" href="tenant/kategori.php">Kelola Kategori</a>
                         <a class="btn btn-sm btn-outline" href="tenant/produk.php">Produk Saya</a>
                     </div>
@@ -191,7 +189,6 @@ $thumbStyles = [
                 <?php endif; ?>
             </div>
 
-            <!-- ===== KERANJANG ===== -->
             <aside class="summary-card" id="keranjang">
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
                     <h3 class="section-title-sm" style="margin:0"><span class="summary-icon">🛒</span> Keranjang Kuliner</h3>
@@ -240,8 +237,8 @@ $thumbStyles = [
                     <div class="summary-block">
                         <label for="nama_pemesan">Nama Pemesan</label>
                         <input id="nama_pemesan" name="nama_pemesan" required placeholder="Raka Pratama" value="<?= e($_POST['nama_pemesan'] ?? '') ?>">
-                        <label for="email_pemesan">Email / WhatsApp (opsional)</label>
-                        <input id="email_pemesan" name="email_pemesan" placeholder="raka@email.com" value="<?= e($_POST['email_pemesan'] ?? '') ?>">
+                        <label for="email_pemesan">Email / WhatsApp</label>
+                        <input id="email_pemesan" name="email_pemesan" required placeholder="raka@email.com" value="<?= e($_POST['email_pemesan'] ?? '') ?>">
                     </div>
 
                     <div class="summary-block">
