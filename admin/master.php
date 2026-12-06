@@ -110,7 +110,8 @@ $rows = db_all("SELECT * FROM {$c['tabel']} ORDER BY {$c['pk']} DESC");
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Data Master - <?= e($c['judul']) ?></title>
-    <link rel="stylesheet" href="<?= e($BASE) ?>layout/style.css">
+    <link rel="stylesheet" href="<?= e($BASE) ?>layout/style.css?v=31">
+    <link rel="icon" type="image/png" href="<?= e($BASE) ?>layout/icon.png?v=2">
 </head>
 <body>
     <?php include(__DIR__ . "/../layout/header.html") ?>
@@ -186,5 +187,6 @@ $rows = db_all("SELECT * FROM {$c['tabel']} ORDER BY {$c['pk']} DESC");
         <?php endif; ?>
     </main>
 
+    <?php include(__DIR__ . "/../layout/footer.html") ?>
 </body>
 </html>

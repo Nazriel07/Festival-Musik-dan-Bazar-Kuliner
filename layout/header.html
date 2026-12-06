@@ -1,21 +1,12 @@
-<!--
-============================================================
-KODE LAMA (ARSIP - JANGAN DIHAPUS)
-Disimpan sebagai komentar supaya bisa dilihat perubahannya.
-============================================================
-<header>
-    <h3>Belajar PHP & Database</h3>
-    <a href="index.php">Beranda</a>
-    <a href="login.php">Login</a>
-    <a href="register.php">Register</a>
-</header>
-============================================================
--->
-
 <?php
 $BASE = $BASE ?? '';
 $flash = get_flash();
 $info = role_info();
+$current = basename($_SERVER['PHP_SELF'] ?? '');
+$cartCount = 0;
+foreach (($_SESSION['keranjang'] ?? []) as $qty) {
+    $cartCount += (int)$qty;
+}
 ?>
 <style>
 :root {
@@ -26,14 +17,17 @@ $info = role_info();
 
 <header class="site-header role-<?= e($info['key']) ?>">
     <div class="wrap header-inner">
-        <div>
-            <a class="brand" href="<?= e($BASE) ?>index.php">🎪 Festival &amp; Bazar Kuliner</a>
-        </div>
+        <a class="brand" href="<?= e($BASE) ?>index.php">
+            <span class="brand-mark"><img src="<?= e($BASE) ?>layout/icon.png?v=2" alt=""></span>
+            <img class="brand-logo" src="<?= e($BASE) ?>layout/logo.png" alt="BNEAT '26 — Music Festival &amp; Culinary Bazaar">
+        </a>
+
         <nav class="nav">
-            <a href="<?= e($BASE) ?>index.php#acara">Acara</a>
-            <a href="<?= e($BASE) ?>index.php#tiket">Tiket</a>
-            <a href="<?= e($BASE) ?>index.php#kuliner">Kuliner</a>
-            <a href="<?= e($BASE) ?>cek_pesanan.php">Cek Pesanan</a>
+            <a href="<?= e($BASE) ?>index.php" <?= $current === 'index.php' ? 'class="active"' : '' ?>>Beranda</a>
+            <a href="<?= e($BASE) ?>index.php#acara">Lineup &amp; Jadwal</a>
+            <a href="<?= e($BASE) ?>kuliner.php" <?= $current === 'kuliner.php' ? 'class="active"' : '' ?>>Bazar Kuliner</a>
+            <a href="<?= e($BASE) ?>index.php#tiket">Beli Tiket</a>
+            <a href="<?= e($BASE) ?>cek_pesanan.php" <?= $current === 'cek_pesanan.php' ? 'class="active"' : '' ?>>Cek Pesanan</a>
             <?php if (is_login()): ?>
                 <?php if (role() === 'admin'): ?>
                     <a href="<?= e($BASE) ?>admin/master.php?e=tiket">Kelola Data</a>
@@ -41,13 +35,28 @@ $info = role_info();
                     <a href="<?= e($BASE) ?>tenant/kategori.php">Kategori</a>
                     <a href="<?= e($BASE) ?>tenant/produk.php">Produk Saya</a>
                 <?php endif; ?>
-                <a href="<?= e($BASE) ?>dashboard.php"><?= e($info['panel']) ?></a>
-                <a href="<?= e($BASE) ?>logout.php">Logout</a>
-            <?php else: ?>
-                <a href="<?= e($BASE) ?>login.php">Login</a>
-                <a href="<?= e($BASE) ?>register.php">Daftar Tenant</a>
             <?php endif; ?>
         </nav>
+
+        <div class="nav-tools">
+            <form class="nav-search" method="GET" action="<?= e($BASE) ?>kuliner.php">
+                <span aria-hidden="true">⌕</span>
+                <input type="search" name="q" placeholder="Cari artis, tenant, menu..." value="<?= e($_GET['q'] ?? '') ?>">
+            </form>
+            <a class="cart-link" href="<?= e($BASE) ?>kuliner.php#keranjang" title="Keranjang kuliner">
+                <span aria-hidden="true">🛒</span>
+                <?php if ($cartCount > 0): ?><span class="cart-count"><?= $cartCount ?></span><?php endif; ?>
+            </a>
+            <?php if (is_login()): ?>
+                <a class="nav-user" href="<?= e($BASE) ?>dashboard.php">
+                    <span aria-hidden="true">👤</span>
+                    <span><?= e($info['label']) ?></span>
+                </a>
+                <a class="nav-auth" href="<?= e($BASE) ?>logout.php">Keluar</a>
+            <?php else: ?>
+                <a class="nav-auth" href="<?= e($BASE) ?>login.php">Masuk / Daftar</a>
+            <?php endif; ?>
+        </div>
     </div>
 </header>
 
@@ -56,3 +65,27 @@ $info = role_info();
         <div class="flash flash-<?= e($flash['type']) ?>"><?= e($flash['msg']) ?></div>
     </div>
 <?php endif; ?>
+
+<script>
+(function () {
+    var links = [].slice.call(document.querySelectorAll('.site-header .nav a'));
+    if (!links.length) return;
+
+    function setActive(el) {
+        links.forEach(function (a) { a.classList.remove('active'); });
+        if (el) el.classList.add('active');
+    }
+
+    links.forEach(function (a) {
+        a.addEventListener('click', function () { setActive(this); });
+    });
+
+    // Saat halaman dibuka dengan anchor (#acara, #tiket, dll), sesuaikan menu yang aktif.
+    var hash = window.location.hash;
+    if (hash) {
+        links.forEach(function (a) {
+            if (a.getAttribute('href').indexOf(hash) !== -1) setActive(a);
+        });
+    }
+})();
+</script>

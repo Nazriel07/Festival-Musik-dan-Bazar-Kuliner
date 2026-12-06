@@ -26,66 +26,93 @@ if ($kode !== '' && $email !== '') {
         ", [$kode]);
     }
 }
+
+$rupiah = fn($v) => 'Rp ' . number_format((float)$v, 0, ',', '.');
 ?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cek Pesanan</title>
-    <link rel="stylesheet" href="layout/style.css">
+    <title>Cek Pesanan — BNEAT '26</title>
+    <link rel="stylesheet" href="layout/style.css?v=31">
+    <link rel="icon" type="image/png" href="layout/icon.png?v=2">
 </head>
 <body>
     <?php include(__DIR__ . "/layout/header.html") ?>
 
     <main class="wrap form-page">
-        <h2>Cek Status Pesanan</h2>
-        <p>Masukkan kode pesanan dan email yang dipakai saat membeli.</p>
+        <section style="margin-bottom:20px">
+            <span class="eyebrow"><span class="dot"></span> E-Ticket &amp; Wallet</span>
+            <h2 style="margin-top:14px">Cek Status Pesanan</h2>
+            <p class="section-sub">Masukkan kode pesanan dan email yang dipakai saat membeli tiket.</p>
+        </section>
 
-        <form class="form-card" method="GET" action="">
-            <label for="kode">Kode Pesanan</label>
-            <input id="kode" name="kode" required value="<?= e($kode) ?>" placeholder="contoh: 3">
-
-            <label for="email">Email</label>
-            <input id="email" name="email" type="email" required value="<?= e($email) ?>">
-
-            <button class="btn" type="submit">Cek Pesanan</button>
+        <form class="form-card" method="GET" action="" style="max-width:640px">
+            <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:0 14px">
+                <div>
+                    <label for="kode">Kode Pesanan</label>
+                    <input id="kode" name="kode" required value="<?= e($kode) ?>" placeholder="contoh: 3">
+                </div>
+                <div>
+                    <label for="email">Email Pemesan</label>
+                    <input id="email" name="email" type="email" required value="<?= e($email) ?>" placeholder="nama@email.com">
+                </div>
+            </div>
+            <button class="btn" type="submit">Cek Pesanan &rarr;</button>
         </form>
 
         <?php if ($_SERVER['REQUEST_METHOD'] === 'GET' && ($kode !== '' || $email !== '')): ?>
             <?php if (!$pesanan): ?>
                 <div class="flash flash-error">Pesanan tidak ditemukan. Cek kembali kode dan email.</div>
             <?php else: ?>
-                <h3>Pesanan #<?= (int)$pesanan['id_pemesanan'] ?></h3>
-                <div class="card">
-                    <p><b>Nama:</b> <?= e($pesanan['nama']) ?></p>
-                    <p><b>Email:</b> <?= e($pesanan['email']) ?></p>
-                    <p><b>Tanggal pesan:</b> <?= e($pesanan['tanggal_pemesanan']) ?></p>
-                    <p><b>Metode:</b> <?= e($pesanan['metode'] ?? '-') ?></p>
-                    <p><b>Status bayar:</b>
-                        <?php $st = $pesanan['status'] ?? 'belum'; ?>
-                        <span class="badge badge-<?= e($st) ?>"><?= e($st) ?></span>
-                    </p>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:26px">
+                    <h2>Pesanan #<?= (int)$pesanan['id_pemesanan'] ?></h2>
+                    <?php $st = $pesanan['status'] ?? 'belum'; ?>
+                    <span class="badge badge-<?= e($st) ?>"><?= e(strtoupper($st)) ?></span>
                 </div>
 
-                <h3>Rincian Tiket</h3>
-                <table>
-                    <thead><tr><th>Tiket</th><th>Jumlah</th><th>Harga Satuan</th><th>Subtotal</th></tr></thead>
-                    <tbody>
-                        <?php $total = 0; foreach ($items as $it): $sub = (int)$it['jumlah'] * (float)$it['harga_pesan']; $total += $sub; ?>
-                            <tr>
-                                <td><?= e($it['nama_tiket']) ?></td>
-                                <td><?= (int)$it['jumlah'] ?></td>
-                                <td>Rp <?= number_format((float)$it['harga_pesan'], 0, ',', '.') ?></td>
-                                <td>Rp <?= number_format($sub, 0, ',', '.') ?></td>
-                            </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                    <tfoot><tr><th colspan="3">Total</th><th>Rp <?= number_format($total, 0, ',', '.') ?></th></tr></tfoot>
-                </table>
+                <div class="grid" style="margin-top:14px">
+                    <div class="card">
+                        <span class="small muted">Nama Pemegang</span>
+                        <b style="display:block;margin-top:3px"><?= e($pesanan['nama']) ?></b>
+                    </div>
+                    <div class="card">
+                        <span class="small muted">Email</span>
+                        <b style="display:block;margin-top:3px"><?= e($pesanan['email']) ?></b>
+                    </div>
+                    <div class="card">
+                        <span class="small muted">Tanggal Pesan</span>
+                        <b style="display:block;margin-top:3px"><?= e($pesanan['tanggal_pemesanan']) ?></b>
+                    </div>
+                    <div class="card">
+                        <span class="small muted">Metode Pembayaran</span>
+                        <b style="display:block;margin-top:3px"><?= e($pesanan['metode'] ?? '-') ?></b>
+                    </div>
+                </div>
+
+                <h3 style="margin-top:28px">Rincian Tiket</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Tiket</th><th>Jumlah</th><th>Harga Satuan</th><th>Subtotal</th></tr></thead>
+                        <tbody>
+                            <?php $total = 0; foreach ($items as $it): $sub = (int)$it['jumlah'] * (float)$it['harga_pesan']; $total += $sub; ?>
+                                <tr>
+                                    <td><b><?= e($it['nama_tiket']) ?></b></td>
+                                    <td><?= (int)$it['jumlah'] ?></td>
+                                    <td><?= e($rupiah($it['harga_pesan'])) ?></td>
+                                    <td><?= e($rupiah($sub)) ?></td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                        <tfoot><tr><th colspan="3">Total Pembayaran</th><th><?= e($rupiah($total)) ?></th></tr></tfoot>
+                    </table>
+                </div>
+                <p class="small muted" style="margin-top:14px">Status pembayaran diperbarui oleh admin setelah konfirmasi. Simpan kode pesanan ini untuk penukaran gelang NFC.</p>
             <?php endif; ?>
         <?php endif; ?>
     </main>
 
+    <?php include(__DIR__ . "/layout/footer.html") ?>
 </body>
 </html>

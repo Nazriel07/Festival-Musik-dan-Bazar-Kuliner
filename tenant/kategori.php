@@ -65,7 +65,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kategori Saya</title>
-    <link rel="stylesheet" href="<?= e($BASE) ?>layout/style.css">
+    <link rel="stylesheet" href="<?= e($BASE) ?>layout/style.css?v=31">
+    <link rel="icon" type="image/png" href="<?= e($BASE) ?>layout/icon.png?v=2">
 </head>
 <body>
     <?php include(__DIR__ . "/../layout/header.html") ?>
@@ -118,5 +119,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         <p style="margin-top:20px"><a class="btn btn-sm" href="produk.php">← Kembali ke Produk Saya</a></p>
     </main>
+
+    <?php include(__DIR__ . "/../layout/footer.html") ?>
 </body>
 </html>
