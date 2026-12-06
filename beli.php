@@ -22,8 +22,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $jumlah = (int)($_POST['jumlah'] ?? 0);
     $metode = trim($_POST['metode'] ?? 'transfer');
 
-    if ($nama === '' || $email === '' || $jumlah < 1) {
-        $error = 'Nama, email, dan jumlah wajib diisi dengan benar.';
+    if ($nama === '' || $email === '' || $no_hp === '' || $jumlah < 1) {
+        $error = 'Nama, email, nomor WhatsApp, dan jumlah wajib diisi dengan benar.';
     } elseif ($jumlah > (int)$tiket['kuota']) {
         $error = 'Kuota tidak cukup. Sisa kuota: ' . (int)$tiket['kuota'];
     } else {
@@ -70,8 +70,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Beli Tiket — BNEAT</title>
-    <link rel="stylesheet" href="layout/style.css?v=44">
-    <link rel="icon" type="image/png" href="layout/icon.png?v=2">
+    <link rel="stylesheet" href="layout/style.css?v=50">
+    <link rel="icon" type="image/png" href="layout/icon.png?v=4">
 </head>
 <body>
     <?php include(__DIR__ . "/layout/header.html") ?>
@@ -93,7 +93,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 <div class="checkout-main">
                     <div class="pick-bar">
-                        <span class="pick-icon">🎟</span>
+                        <span class="pick-icon ticket-art-icon" aria-hidden="true"><img src="assets/ticket-icon-crop.png?v=1" alt=""></span>
                         <div style="flex:1;min-width:180px">
                             <b style="font-size:.83rem">Pilih Jenis Tiket</b>
                             <div class="small muted">3 hari tersedia &mdash; kuota terbatas</div>
@@ -124,7 +124,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                     <div class="note-strip">
                         <div style="display:flex;align-items:center;gap:13px">
-                            <span class="note-icon">▦</span>
+                            <span class="note-icon ticket-art-icon" aria-hidden="true"><img src="assets/ticket-icon-crop.png?v=1" alt=""></span>
                             <div>
                                 <b style="font-size:.85rem">E-Ticket QR otomatis terbit setelah pemesanan</b>
                                 <div class="small muted">Tunjukkan QR code di Box Office untuk penukaran gelang NFC mulai pukul 13:00 WIB.</div>
@@ -145,8 +145,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <label for="email">Email Pengiriman QR <span class="req">*</span></label>
                         <input id="email" name="email" type="email" required placeholder="raka@email.com" value="<?= e($_POST['email'] ?? '') ?>">
 
-                        <label for="no_hp">Nomor WhatsApp (opsional)</label>
-                        <input id="no_hp" name="no_hp" type="tel" placeholder="081234567890" value="<?= e($_POST['no_hp'] ?? '') ?>">
+                        <label for="no_hp">Nomor WhatsApp <span class="req">*</span></label>
+                        <input id="no_hp" name="no_hp" type="tel" required placeholder="081234567890" value="<?= e($_POST['no_hp'] ?? '') ?>">
                     </div>
 
                     <div class="summary-block">

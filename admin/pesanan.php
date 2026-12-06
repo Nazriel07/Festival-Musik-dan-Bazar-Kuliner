@@ -3,6 +3,31 @@ require_once __DIR__ . '/../service/helpers.php';
 $BASE = '../';
 require_role('admin', $BASE);
 
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['hapus_id'])) {
+    $hapusId = (int)$_POST['hapus_id'];
+    if ($hapusId > 0) {
+        mysqli_begin_transaction($DB);
+        try {
+            $items = db_all("SELECT id_tiket, jumlah FROM detail_pemesanan WHERE id_pemesanan = ?", [$hapusId]);
+            foreach ($items as $item) {
+                db_exec(
+                    "UPDATE tiket SET kuota = kuota + ? WHERE id_tiket = ?",
+                    [(int)$item['jumlah'], (int)$item['id_tiket']]
+                );
+            }
+            db_exec("DELETE FROM pembayaran WHERE id_pemesanan = ?", [$hapusId]);
+            db_exec("DELETE FROM detail_pemesanan WHERE id_pemesanan = ?", [$hapusId]);
+            db_exec("DELETE FROM pemesanan WHERE id_pemesanan = ?", [$hapusId]);
+            mysqli_commit($DB);
+            set_flash("Pesanan #$hapusId berhasil dihapus dan kuota tiket dikembalikan.", 'success');
+        } catch (Throwable $err) {
+            mysqli_rollback($DB);
+            set_flash('Gagal menghapus pesanan: ' . $err->getMessage(), 'error');
+        }
+    }
+    redirect('pesanan.php');
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['id_pembayaran'])) {
     $status = $_POST['status'] === 'lunas' ? 'lunas' : 'belum';
     db_exec(
@@ -37,8 +62,8 @@ if (isset($_GET['id'])) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pesanan &amp; Pembayaran</title>
-    <link rel="stylesheet" href="<?= e($BASE) ?>layout/style.css?v=44">
-    <link rel="icon" type="image/png" href="<?= e($BASE) ?>layout/icon.png?v=2">
+    <link rel="stylesheet" href="<?= e($BASE) ?>layout/style.css?v=50">
+    <link rel="icon" type="image/png" href="<?= e($BASE) ?>layout/icon.png?v=4">
 </head>
 <body>
     <?php include(__DIR__ . "/../layout/header.html") ?>
@@ -49,6 +74,7 @@ if (isset($_GET['id'])) {
         <?php if (!$pesanan): ?>
             <p>Belum ada pesanan.</p>
         <?php else: ?>
+            <div class="table-wrap" style="margin-top:14px">
             <table>
                 <thead>
                     <tr><th>ID</th><th>Pengunjung</th><th>Tanggal</th><th>Metode</th><th>Status</th><th>Aksi</th></tr>
@@ -67,16 +93,24 @@ if (isset($_GET['id'])) {
                                     -
                                 <?php endif; ?>
                             </td>
-                            <td><a class="btn btn-sm" href="?id=<?= (int)$p['id_pemesanan'] ?>">Detail</a></td>
+                            <td style="white-space:nowrap">
+                                <a class="btn btn-sm" href="?id=<?= (int)$p['id_pemesanan'] ?>">Detail</a>
+                                <form method="POST" action="" style="display:inline;margin-left:6px" onsubmit="return confirm('Hapus pesanan #<?= (int)$p['id_pemesanan'] ?>? Kuota tiket akan dikembalikan.')">
+                                    <input type="hidden" name="hapus_id" value="<?= (int)$p['id_pemesanan'] ?>">
+                                    <button class="btn btn-sm btn-abu" type="submit">Hapus</button>
+                                </form>
+                            </td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>
             </table>
+            </div>
         <?php endif; ?>
 
         <?php if (isset($_GET['id'])): ?>
-            <h3>Rincian Pesanan #<?= (int)$_GET['id'] ?></h3>
+            <h3 style="margin-top:28px;margin-bottom:12px">Rincian Pesanan #<?= (int)$_GET['id'] ?></h3>
             <?php if ($detail): ?>
+                <div class="table-wrap">
                 <table>
                     <thead><tr><th>Tiket</th><th>Jumlah</th><th>Harga</th><th>Subtotal</th></tr></thead>
                     <tbody>
@@ -91,12 +125,13 @@ if (isset($_GET['id'])) {
                     </tbody>
                     <tfoot><tr><th colspan="3">Total</th><th>Rp <?= number_format($total, 0, ',', '.') ?></th></tr></tfoot>
                 </table>
+                </div>
             <?php endif; ?>
 
             <?php
             $bayar = db_one("SELECT * FROM pembayaran WHERE id_pemesanan = ?", [$_GET['id']]);
             if ($bayar): ?>
-                <form class="form-card" method="POST" action="">
+                <form class="form-card" method="POST" action="" style="margin-top:20px">
                     <input type="hidden" name="id_pembayaran" value="<?= (int)$bayar['id_pembayaran'] ?>">
                     <label for="status">Ubah Status Pembayaran</label>
                     <select id="status" name="status">

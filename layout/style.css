@@ -305,6 +305,8 @@ h3 { margin: 0 0 6px; font-size: 1rem; font-weight: 700; }
     color: var(--text) !important;
 }
 .btn-outline:hover { border-color: var(--pink); }
+.culinary-btn-icon { width: 18px; height: 18px; object-fit: cover; border-radius: 4px; }
+.ticket-btn-icon { width: 26px; height: 18px; object-fit: contain; }
 .btn-abu { background: #2a2a33; box-shadow: none; }
 .btn-abu:hover { background: #34343f; }
 .btn-gold { background: linear-gradient(100deg, #d98913, #ffb020); box-shadow: 0 6px 18px rgba(255, 176, 32, .2); }
@@ -342,7 +344,8 @@ h3 { margin: 0 0 6px; font-size: 1rem; font-weight: 700; }
 }
 .hero-accent { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .hero-desc { color: var(--muted); font-size: .98rem; max-width: 580px; margin: 0 auto; }
-.countdown { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; margin-top: 26px; }
+.hero .eyebrow { margin-top: 20px; }
+.countdown { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; margin-top: 20px; }
 .hero .btn-row { justify-content: center; margin-top: 24px; }
 .count-box {
     min-width: 66px; padding: 9px 12px; text-align: center;
@@ -440,6 +443,21 @@ h3 { margin: 0 0 6px; font-size: 1rem; font-weight: 700; }
     width: 38px; height: 38px; flex: 0 0 auto; border-radius: 9px;
     display: grid; place-items: center; background: rgba(45,212,191,.1); color: var(--teal);
 }
+.ticket-art-icon.note-icon,
+.pick-bar .ticket-art-icon.pick-icon {
+    width: 54px; height: 36px; border-radius: 6px; background: transparent;
+}
+.feature-mini .ticket-art-icon.feature-icon { width: 54px; }
+.note-icon img,
+.pick-icon img,
+.feature-icon img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: inherit;
+}
+.ticket-art-icon img { border-radius: 0; }
 
 .form-card {
     background: linear-gradient(160deg, var(--panel), var(--bg-soft));
@@ -637,7 +655,8 @@ main.auth-page { display: flex; }
     padding: 8px 12px; border-radius: 999px;
     background: var(--panel); border: 1px solid var(--border);
 }
-.wallet-chip .wallet-icon { width: 28px; height: 28px; border-radius: 7px; display: grid; place-items: center; background: rgba(45,212,191,.12); color: var(--teal); }
+.wallet-chip .wallet-icon { width: 36px; height: 28px; flex: 0 0 auto; border-radius: 6px; overflow: hidden; }
+.wallet-chip .wallet-icon img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .wallet-chip small { display: block; color: var(--muted-2); font-size: .6rem; }
 .wallet-chip b { font-size: .8rem; }
 .filter-chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0 18px; }

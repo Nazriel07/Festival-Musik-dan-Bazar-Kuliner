@@ -49,8 +49,8 @@ $jam = fn($v) => substr((string)$v, 0, 5);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>BNEAT</title>
-    <link rel="stylesheet" href="layout/style.css?v=45">
-    <link rel="icon" type="image/png" href="layout/icon.png?v=2">
+    <link rel="stylesheet" href="layout/style.css?v=50">
+    <link rel="icon" type="image/png" href="layout/icon.png?v=4">
 </head>
 <body>
     <?php include(__DIR__ . "/layout/header.html") ?>
@@ -60,9 +60,10 @@ $jam = fn($v) => substr((string)$v, 0, 5);
         <section class="hero">
             <div class="hero-inner wrap">
                 <div>
-                    <span class="eyebrow"><span class="dot"></span> Bandung &bull; 18&ndash;20 Desember 2026 &bull; Lapangan Gasibu &amp; Gedung Sate</span>
                     <h1>Satu Panggung,<br><span class="hero-accent">Seribu Rasa &amp; Irama.</span></h1>
                     <p class="hero-desc">Nikmati penampilan puluhan musisi papan atas sambil menjelajahi puluhan tenant kuliner legendaris dengan sistem pre-order tanpa antre.</p>
+
+                    <span class="eyebrow"><span class="dot"></span> Bandung &bull; 18&ndash;20 Desember 2026 &bull; Lapangan Gasibu &amp; Gedung Sate</span>
 
                     <div class="countdown" id="countdown" data-target="2026-12-18T12:00:00+07:00">
                         <div class="count-box"><b id="cd-day">12</b><span>Hari</span></div>
@@ -72,8 +73,8 @@ $jam = fn($v) => substr((string)$v, 0, 5);
                     </div>
 
                     <div class="btn-row">
-                        <a class="btn" href="#tiket">🎟 Beli Tiket Sekarang</a>
-                        <a class="btn btn-outline" href="kuliner.php">🍜 Jelajahi Kuliner</a>
+                        <a class="btn" href="#tiket"><img class="ticket-btn-icon" src="assets/ticket-icon-crop.png?v=2" alt="" aria-hidden="true"> Beli Tiket Sekarang</a>
+                        <a class="btn btn-outline" href="kuliner.php"><img class="culinary-btn-icon" src="assets/culinary-icon.png?v=1" alt="" aria-hidden="true"> Jelajahi Kuliner</a>
                     </div>
                 </div>
             </div>
@@ -110,7 +111,6 @@ $jam = fn($v) => substr((string)$v, 0, 5);
                                     <b><?= e($j['nama_artis']) ?></b>
                                     <small><?= e($jam($j['jam_mulai'])) ?> &ndash; <?= e($jam($j['jam_selesai'])) ?> WIB</small>
                                 </div>
-                                <span class="icon-btn" aria-hidden="true">🔔</span>
                             </div>
                         </article>
                     <?php endforeach; ?>
@@ -190,7 +190,7 @@ $jam = fn($v) => substr((string)$v, 0, 5);
 
             <div class="note-strip">
                 <div style="display:flex;align-items:center;gap:13px">
-                    <span class="note-icon">▦</span>
+                    <span class="note-icon ticket-art-icon" aria-hidden="true"><img src="assets/ticket-icon-crop.png?v=1" alt=""></span>
                     <div>
                         <b style="font-size:.85rem">E-Ticket QR otomatis terbit setelah pembayaran</b>
                         <div class="small muted">Tunjukkan QR code di Box Office untuk penukaran gelang NFC mulai pukul 13:00 WIB.</div>

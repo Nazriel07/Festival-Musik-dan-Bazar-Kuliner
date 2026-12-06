@@ -131,8 +131,8 @@ $thumbStyles = [
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Bazar Kuliner — BNEAT</title>
-    <link rel="stylesheet" href="layout/style.css?v=44">
-    <link rel="icon" type="image/png" href="layout/icon.png?v=2">
+    <link rel="stylesheet" href="layout/style.css?v=50">
+    <link rel="icon" type="image/png" href="layout/icon.png?v=4">
 </head>
 <body>
     <?php include(__DIR__ . "/layout/header.html") ?>
@@ -141,8 +141,7 @@ $thumbStyles = [
         <div class="checkout-grid">
 
             <div>
-                <span class="eyebrow"><span class="dot"></span> Zona Kuliner A, B, C &amp; D</span>
-                <h2 style="margin-top:14px">Jelajahi Menu Bazar Kuliner</h2>
+                <h2>Jelajahi Menu Bazar Kuliner</h2>
                 <p class="section-sub">Pesan dari area konser, pantau estimasi masak, dan ambil di booth saat notifikasi siap muncul.</p>
 
                 <?php if (is_login() && role() === 'tenant'): ?>
@@ -253,7 +252,7 @@ $thumbStyles = [
 
         <div class="note-strip" style="margin-top:26px">
             <div class="wallet-chip">
-                <span class="wallet-icon">▣</span>
+                <span class="wallet-icon"><img src="assets/wallet-icon.png?v=1" alt="" aria-hidden="true"></span>
                 <span><small>SoundBite Pay</small><b>Rp 325.000</b></span>
             </div>
             <a class="btn btn-sm btn-outline" href="kuliner.php?topup=1">+ Top Up</a>

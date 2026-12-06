@@ -37,8 +37,8 @@ if (isset($_POST['login'])) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Masuk Akun — BNEAT</title>
-    <link rel="stylesheet" href="layout/style.css?v=44">
-    <link rel="icon" type="image/png" href="layout/icon.png?v=2">
+    <link rel="stylesheet" href="layout/style.css?v=50">
+    <link rel="icon" type="image/png" href="layout/icon.png?v=4">
 </head>
 <body>
     <?php include(__DIR__ . "/layout/header.html") ?>
@@ -48,7 +48,7 @@ if (isset($_POST['login'])) {
             <div class="auth-shell">
                 <section class="auth-visual">
                     <div class="auth-brand">
-                        <span class="brand-mark"><img src="layout/icon.png?v=2" alt=""></span>
+                        <span class="brand-mark"><img src="layout/icon.png?v=4" alt=""></span>
                         <img class="auth-logo" src="layout/logo.png?v=2" alt="BNEAT">
                     </div>
                     <h1>Satu Akun untuk Tiket Konser, Jadwal Musik &amp; Kuliner Tanpa Antre.</h1>
@@ -56,7 +56,7 @@ if (isset($_POST['login'])) {
 
                     <div class="auth-features">
                         <div class="feature-mini">
-                            <span class="feature-icon">▦</span>
+                            <span class="feature-icon ticket-art-icon" aria-hidden="true"><img src="assets/ticket-icon-crop.png?v=1" alt=""></span>
                             <span><b>E-Ticket &amp; Gelang NFC</b><small>Penukaran instan &amp; transaksi cashless</small></span>
                         </div>
                         <div class="feature-mini">
