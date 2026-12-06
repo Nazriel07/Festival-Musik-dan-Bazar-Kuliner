@@ -70,7 +70,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Beli Tiket — BNEAT</title>
-    <link rel="stylesheet" href="layout/style.css?v=50">
+    <link rel="stylesheet" href="layout/style.css?v=51">
     <link rel="icon" type="image/png" href="layout/icon.png?v=4">
 </head>
 <body>

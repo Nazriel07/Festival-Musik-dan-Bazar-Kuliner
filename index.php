@@ -49,7 +49,7 @@ $jam = fn($v) => substr((string)$v, 0, 5);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>BNEAT</title>
-    <link rel="stylesheet" href="layout/style.css?v=50">
+    <link rel="stylesheet" href="layout/style.css?v=51">
     <link rel="icon" type="image/png" href="layout/icon.png?v=4">
 </head>
 <body>
@@ -63,7 +63,7 @@ $jam = fn($v) => substr((string)$v, 0, 5);
                     <h1>Satu Panggung,<br><span class="hero-accent">Seribu Rasa &amp; Irama.</span></h1>
                     <p class="hero-desc">Nikmati penampilan puluhan musisi papan atas sambil menjelajahi puluhan tenant kuliner legendaris dengan sistem pre-order tanpa antre.</p>
 
-                    <span class="eyebrow"><span class="dot"></span> Bandung &bull; 18&ndash;20 Desember 2026 &bull; Lapangan Gasibu &amp; Gedung Sate</span>
+                    <p class="hero-meta">Bandung &bull; 18&ndash;20 Desember 2026 &bull; Lapangan Gasibu &amp; Gedung Sate</p>
 
                     <div class="countdown" id="countdown" data-target="2026-12-18T12:00:00+07:00">
                         <div class="count-box"><b id="cd-day">12</b><span>Hari</span></div>

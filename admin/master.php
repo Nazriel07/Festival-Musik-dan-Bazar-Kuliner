@@ -165,7 +165,7 @@ $rows = db_all("SELECT * FROM {$c['tabel']} ORDER BY {$c['pk']} DESC");
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Data Master - <?= e($c['judul']) ?></title>
-    <link rel="stylesheet" href="<?= e($BASE) ?>layout/style.css?v=50">
+    <link rel="stylesheet" href="<?= e($BASE) ?>layout/style.css?v=51">
     <link rel="icon" type="image/png" href="<?= e($BASE) ?>layout/icon.png?v=4">
 </head>
 <body>

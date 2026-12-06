@@ -131,7 +131,7 @@ $thumbStyles = [
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Bazar Kuliner — BNEAT</title>
-    <link rel="stylesheet" href="layout/style.css?v=50">
+    <link rel="stylesheet" href="layout/style.css?v=51">
     <link rel="icon" type="image/png" href="layout/icon.png?v=4">
 </head>
 <body>
@@ -242,7 +242,6 @@ $thumbStyles = [
 
                     <div class="summary-block">
                         <div class="summary-line"><span>Total Menu (<?= count($cartRows) ?> item)</span><b><?= e($rupiah($subtotal)) ?></b></div>
-                        <div class="summary-line voucher-line"><span>Voucher Kuliner 3-Day Pass</span><b>&minus; <?= e($rupiah($voucher)) ?></b></div>
                         <div class="summary-total"><span>Total Bayar</span><strong><?= e($rupiah($totalBayar)) ?></strong></div>
                         <button class="btn btn-lg btn-gold" type="submit" name="checkout" style="margin-top:18px" <?= $cartRows ? '' : 'disabled' ?>>Bayar dengan SoundBite Pay</button>
                     </div>
@@ -251,11 +250,13 @@ $thumbStyles = [
         </div>
 
         <div class="note-strip" style="margin-top:26px">
-            <div class="wallet-chip">
-                <span class="wallet-icon"><img src="assets/wallet-icon.png?v=1" alt="" aria-hidden="true"></span>
-                <span><small>SoundBite Pay</small><b>Rp 325.000</b></span>
+            <div class="wallet-actions">
+                <div class="wallet-chip">
+                    <span class="wallet-icon"><img src="assets/wallet-icon.png?v=1" alt="" aria-hidden="true"></span>
+                    <span><small>SoundBite Pay</small><b>Rp 325.000</b></span>
+                </div>
+                <a class="btn btn-sm btn-outline" href="kuliner.php?topup=1">+ Top Up</a>
             </div>
-            <a class="btn btn-sm btn-outline" href="kuliner.php?topup=1">+ Top Up</a>
             <span class="small muted">Pembayaran kuliner dipotong langsung dari saldo gelang NFC.</span>
         </div>
     </main>
